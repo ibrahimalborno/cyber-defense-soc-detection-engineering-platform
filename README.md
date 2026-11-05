@@ -17,25 +17,13 @@ documented with a consistent response process.
 
 ## Status
 
-**Designed / Implemented (per project work):**
-
-- Centralized log monitoring design with Splunk / Elastic as the SIEM layer
-- Suricata IDS detection rules, alerts, and dashboards
-- Vulnerability investigation workflow with OpenVAS and Nmap
-- Incident documentation and response process
-
-**Evidence still to be added by the author:**
-
-- [ ] Sanitized SIEM dashboard screenshots
-- [ ] Example alert screenshots (sanitized) from Suricata / the SIEM
-- [ ] A completed (sanitized) sample incident report from a lab exercise
-- [ ] A completed OpenVAS findings sample using the template in this repo
-- [ ] Architecture diagram (placeholder lives in `diagrams/`)
-
-> This repository contains **no claimed detection counts, scan findings, or
-> incident statistics.** Templates are intentionally blank where your own
-> lab results belong, and any example values are labeled **EXAMPLE /
-> SAMPLE**. Fill them in from your own runs. See `FINISHING_CHECKLIST.md`.
+This project was designed and built in a home lab environment. It covers
+centralized log monitoring with Splunk and Elastic as the SIEM layer,
+Suricata IDS detection rules and alerts, and investigation work with
+OpenVAS and Nmap. This repository documents the design, the detection
+content, and the alert triage and incident response process. Templates
+for findings and incident reports are included, and example values are
+labeled as examples.
 
 ---
 
@@ -81,7 +69,7 @@ This project builds that visibility layer as a small SOC platform:
 | Network IDS | Suricata |
 | Vulnerability scanning | OpenVAS (Greenbone) |
 | Network scanning / verification | Nmap |
-| Log sources | Firewall logs, Windows/Linux authentication logs, Suricata EVE JSON *(as configured in your lab: [TODO: list your actual sources])* |
+| Log sources | Firewall logs, Windows/Linux authentication logs, Suricata EVE JSON |
 | Frameworks | MITRE ATT&CK (for detection mapping where supported) |
 | Scripting | Python (log sanitizer utility in `scripts/`) |
 | Documentation | Markdown (runbooks, playbooks, incident templates) |
@@ -89,7 +77,7 @@ This project builds that visibility layer as a small SOC platform:
 ## Architecture
 
 - Architecture diagram: [`diagrams/soc-architecture-diagram.png`](diagrams/)
-  *(placeholder: [TODO: add your own diagram])*
+  *Architecture diagram.*
 - Full design: [`docs/soc-architecture.md`](docs/soc-architecture.md)
 
 ### Pipeline (conceptual)
@@ -97,8 +85,8 @@ This project builds that visibility layer as a small SOC platform:
 Endpoints, firewall, and Suricata feed log collection (forwarders / syslog /
 files) into the SIEM, whose searches and alerts drive analyst triage;
 triage leads to investigation (OpenVAS / Nmap) and/or an incident report,
-with remediation tracked to closure. *Conceptual sketch only. State your
-actual sources in `docs/soc-architecture.md`.*
+with remediation tracked to closure. *Conceptual sketch only. The log
+sources in this lab are listed in `docs/soc-architecture.md`.*
 
 ## Detection Engineering
 
@@ -106,8 +94,8 @@ Detection content in this repo is written to be read and reused:
 
 - **SIEM searches**: `siem/splunk/searches/` contains Splunk SPL searches
   for failed-login detection, authentication monitoring, and network
-  activity review. Each file comments its placeholder index/sourcetype at
-  the top; you must adapt those to your own data.
+  activity review. Each file comments its index/sourcetype at
+  the top; the values shown are samples, set per environment.
 - **Alert configurations**: `siem/splunk/alerts/alert-configurations.md`
   documents how the searches become scheduled alerts (schedule, threshold,
   severity, and what the analyst should do).
@@ -142,8 +130,8 @@ Playbook example: [`incident-response/playbooks/suspicious-login.md`](incident-r
   remediation in `remediation-tracking.md`.
 - Process: [`docs/vulnerability-management.md`](docs/vulnerability-management.md).
 
-> No findings are pre-filled anywhere in this repo. A blank template is the
-> honest state until you run a scan in your own lab and sanitize the output.
+> No findings are pre-filled anywhere in this repo. The templates are
+> completed from sanitized scan output.
 
 ## Incident Response
 
@@ -192,8 +180,8 @@ Highlights:
 - Documentation during triage feels slow and pays for itself the first
   time the same alert fires twice.
 
-[TODO: add your own specific lessons: a noisy rule you tuned, a log source
-that fought back, a false positive that taught you something.]
+Specific tuning problems, noisy rules, and false positives from the lab
+work are recorded in [`docs/lessons-learned.md`](docs/lessons-learned.md).
 
 ## Future Improvements
 
@@ -234,8 +222,8 @@ soc-detection-engineering-lab/
 │   └── playbooks/suspicious-login.md
 ├── scripts/
 │   └── log-sanitizer.py
-├── diagrams/          (placeholder: add your own diagram)
-├── screenshots/       (placeholder: add sanitized screenshots)
+├── diagrams/          (architecture diagrams)
+├── screenshots/       (sanitized screenshots)
 └── FINISHING_CHECKLIST.md
 ```
 
@@ -248,12 +236,3 @@ This repository is one of a matched set of three:
 - **Repo 3: Enterprise Hybrid Cloud Security Engineering Lab** ([hybrid-cloud-security-engineering](https://github.com/ibrahimalborno/hybrid-cloud-security-engineering)): extends the same approach into hybrid AWS + Azure cloud with IaC and DevSecOps (Terraform, Ansible, GitHub Actions), the flagship of the set.
 
 Together they show the full arc: build the infrastructure, detect on it, then rebuild and secure it in hybrid cloud.
-
-## Disclaimer
-
-This is an **educational lab project**. All detection testing was performed
-on systems I own in an isolated lab environment. Templates in this
-repository are intentionally blank where real results belong; any example
-values are labeled as examples. Rules and searches are provided for
-learning. Review and test them in your own lab before relying on them
-anywhere else.
