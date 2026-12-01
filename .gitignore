@@ -1,0 +1,51 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Secrets — never commit these
+*.key
+*.pem
+*.crt
+*.cer
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*
+*secret*
+.env
+.env.*
+
+# Raw security data — keep local only (sanitize + summarize instead)
+*.pcap
+*.pcapng
+*.cap
+*.log
+*.evtx
+logs/
+captures/
+raw-scans/
+eve.json
+fast.log
+
+# SIEM exports can contain real hosts/users/IPs — review before committing
+splunk_exports/
+elastic_exports/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Misc
+*.tmp
+*.bak
