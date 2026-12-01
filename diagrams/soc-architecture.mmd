@@ -1,0 +1,37 @@
+%% soc-architecture.mmd
+%% Diagram source for the SOC architecture diagram.
+%% Built from diagrams/soc-architecture-content.md, which comes from
+%% docs/soc-architecture.md. Rendered PNG still to be captured in session.
+flowchart LR
+    subgraph Sources["Log sources"]
+        FW["pfSense firewall<br/>firewall logs"]
+        WIN["Windows endpoints<br/>Windows auth logs"]
+        LIN["Linux endpoints<br/>Linux auth logs"]
+        EVE["Suricata sensor<br/>EVE JSON and alerts"]
+    end
+
+    SENSOR["Suricata sensor<br/>rule-based IDS inspection"]
+    COLLECT["Collection<br/>forwarders / syslog / file inputs"]
+    SPLUNK["Splunk SIEM<br/>index, searches, dashboards, alerts"]
+    ANALYST["Analyst"]
+    TRIAGE["Triage<br/>docs/alert-triage-process.md"]
+    OPENVAS["OpenVAS<br/>vulnerability context"]
+    NMAP["Nmap<br/>exposure checks"]
+    REPORT["Incident reports"]
+    REMED["Remediation tracker"]
+
+    WIN -->|"auth and system logs"| COLLECT
+    LIN -->|"auth and system logs"| COLLECT
+    FW -->|"firewall logs"| COLLECT
+    SENSOR --> EVE
+    EVE -->|"EVE JSON and alerts"| COLLECT
+    COLLECT -->|"logs, timestamps intact"| SPLUNK
+    SPLUNK -->|"searches and alerts"| ANALYST
+    SPLUNK -->|"dashboards"| ANALYST
+    ANALYST --> TRIAGE
+    TRIAGE -->|"investigation"| OPENVAS
+    TRIAGE -->|"investigation"| NMAP
+    TRIAGE -->|"escalate"| REPORT
+    OPENVAS --> REPORT
+    NMAP --> REPORT
+    REPORT --> REMED
