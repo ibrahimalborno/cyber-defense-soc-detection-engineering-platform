@@ -1,0 +1,47 @@
+|==============================================================================
+| Authentication Monitoring (reporting / analyst-review search)
+|------------------------------------------------------------------------------
+| Purpose : A situational-awareness view of authentication across the lab:
+|           successes and failures by user, host, and source over time.
+|           This is a REVIEW search, not an alert by itself — it is what the
+|           analyst opens during triage of the alerting searches.
+| Author  : Ibrahim Alborno (SOC lab)
+|
+| *** PLACEHOLDERS — EDIT BEFORE USE ***
+|   index=PLACEHOLDER_INDEX        e.g. index=auth, index=wineventlog
+|   sourcetype=PLACEHOLDER         e.g. sourcetype=WinEventLog:Security,
+|                                  sourcetype=linux_secure
+|   EventCode 4624 = successful logon, 4625 = failed logon (Windows).
+|   For Linux auth logs, adapt the success/failure matching to your
+|   sourcetype ("Accepted password" / "Failed password" is a common shape).
+|   Confirm field names (user, src, dest) against your own data first.
+|==============================================================================
+
+index=PLACEHOLDER_INDEX sourcetype=PLACEHOLDER_SOURCETYPE
+    (EventCode=4624 OR EventCode=4625 OR "Accepted password" OR "Failed password")
+| eval result=if(EventCode=4625 OR searchmatch("Failed password"), "failure", "success")
+| timechart span=15m count BY result
+
+|--- Companion view 1: totals by user and result ----------------------------
+| (Run separately — Splunk executes one search per panel/file.)
+|
+| index=PLACEHOLDER_INDEX sourcetype=PLACEHOLDER_SOURCETYPE
+|     (EventCode=4624 OR EventCode=4625 OR "Accepted password" OR "Failed password")
+| | eval result=if(EventCode=4625 OR searchmatch("Failed password"), "failure", "success")
+| | stats count BY user, dest, result
+| | sort - count
+
+|--- Companion view 2: successful logons from a given source ----------------
+| Use during triage: replace PLACEHOLDER_SRC_IP with the source from the
+| failed-login alert and check whether a success followed the failures.
+|
+| index=PLACEHOLDER_INDEX sourcetype=PLACEHOLDER_SOURCETYPE src=PLACEHOLDER_SRC_IP
+|     (EventCode=4624 OR "Accepted password")
+| | table _time, user, dest, src
+| | sort _time
+
+|==============================================================================
+| What "normal" looks like is lab-specific. [TODO: write 2-3 lines here
+| describing YOUR baseline once you know it — e.g. which accounts log on
+| interactively, which sources are expected, which hours are usual.]
+|==============================================================================

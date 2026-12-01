@@ -1,0 +1,44 @@
+|==============================================================================
+| Failed Login Detection
+|------------------------------------------------------------------------------
+| Purpose : Find sources/users with a burst of failed logons — the classic
+|           brute-force / password-spraying shape (MITRE ATT&CK T1110).
+| Author  : Ibrahim Alborno (SOC lab)
+|
+| *** PLACEHOLDERS — EDIT BEFORE USE ***
+|   index=PLACEHOLDER_INDEX        e.g. index=auth, index=wineventlog, index=main
+|   sourcetype=PLACEHOLDER         e.g. sourcetype=WinEventLog:Security,
+|                                  sourcetype=linux_secure
+|   Field names (user, src, dest) differ per data source in real Splunk
+|   environments. Confirm yours with a quick:  | head 20  on raw events, or
+|   check your CIM / data model mappings, then adjust the fields below.
+|
+| Threshold: the ">= 10 in 5 minutes" below is a STARTING VALUE for a lab,
+| not a universal truth. Tune it against your own baseline and record what
+| you chose in docs/detection-engineering.md.
+|==============================================================================
+
+index=PLACEHOLDER_INDEX sourcetype=PLACEHOLDER_SOURCETYPE
+    (EventCode=4625 OR "Failed password" OR action=failure OR status=failure)
+| bin _time span=5m
+| stats count AS failed_attempts,
+        values(user) AS users_targeted,
+        dc(user) AS distinct_users,
+        earliest(_time) AS first_seen,
+        latest(_time) AS last_seen
+        BY _time, src
+| where failed_attempts >= 10
+| eval first_seen=strftime(first_seen, "%Y-%m-%d %H:%M:%S"),
+       last_seen=strftime(last_seen, "%Y-%m-%d %H:%M:%S")
+| sort - failed_attempts
+| table _time, src, users_targeted, distinct_users, failed_attempts, first_seen, last_seen
+
+|==============================================================================
+| Reading the results:
+|   - One user, many failures  -> possible brute force against that account.
+|   - Many users, one failure each (distinct_users high, count similar)
+|                              -> possible password spraying shape.
+|   - Follow up: did a SUCCESS follow for the same src/user? Run
+|     authentication-monitoring.spl and look right after last_seen.
+| Next steps: incident-response/playbooks/suspicious-login.md
+|==============================================================================

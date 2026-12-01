@@ -1,0 +1,49 @@
+|==============================================================================
+| Network Activity Review (reporting / analyst-review search)
+|------------------------------------------------------------------------------
+| Purpose : Review firewall / network log activity: top talkers, top denied
+|           sources and destinations, and unusual port activity. Used during
+|           triage and for a periodic "what does normal look like" review.
+|           Not an alert by itself — spikes found here feed triage context
+|           for Suricata and authentication alerts.
+| Author  : Ibrahim Alborno (SOC lab)
+|
+| *** PLACEHOLDERS — EDIT BEFORE USE ***
+|   index=PLACEHOLDER_INDEX        e.g. index=firewall, index=network
+|   sourcetype=PLACEHOLDER         e.g. sourcetype=pfsense, sourcetype=pan:traffic
+|   Field names vary widely by firewall/log source. Common shapes:
+|     src / src_ip, dest / dest_ip, dest_port, action (allow/deny/pass/block)
+|   Confirm against your own data and rename fields in the searches below.
+|==============================================================================
+
+index=PLACEHOLDER_INDEX sourcetype=PLACEHOLDER_SOURCETYPE
+| stats count BY src, dest, dest_port, action
+| sort - count
+| head 50
+
+|--- Companion view 1: denied traffic — top sources --------------------------
+| index=PLACEHOLDER_INDEX sourcetype=PLACEHOLDER_SOURCETYPE action IN (deny, block, blocked)
+| | stats count, dc(dest) AS dest_count, dc(dest_port) AS port_count BY src
+| | sort - count
+| (A single src touching many dests/ports in denied traffic is a scan shape
+|  worth correlating with the Suricata port-scan rule, SID 1000002.)
+
+|--- Companion view 2: activity over time for one host ----------------------
+| Replace PLACEHOLDER_HOST_IP during an investigation.
+| index=PLACEHOLDER_INDEX sourcetype=PLACEHOLDER_SOURCETYPE
+|     (src=PLACEHOLDER_HOST_IP OR dest=PLACEHOLDER_HOST_IP)
+| | timechart span=5m count BY action
+
+|--- Companion view 3: first-seen destinations (rough newness check) --------
+| index=PLACEHOLDER_INDEX sourcetype=PLACEHOLDER_SOURCETYPE earliest=-24h
+| | stats earliest(_time) AS first_seen, count BY dest, dest_port
+| | where first_seen > relative_time(now(), "-24h")
+| | sort first_seen
+| (Crude but useful in a small lab: destinations that appeared for the first
+|  time today deserve a second look. Baseline knowledge required — do not
+|  alert on this blindly.)
+
+|==============================================================================
+| [TODO: note your normal top talkers here once you know them — the backup
+| job, the update server, your own workstation — so triage is faster.]
+|==============================================================================

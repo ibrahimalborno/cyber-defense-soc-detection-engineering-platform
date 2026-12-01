@@ -1,0 +1,85 @@
+# =============================================================================
+# local.rules — Custom Suricata rules for the SOC Detection Engineering Lab
+# Author: Ibrahim Alborno
+#
+# Purpose: LAB VISIBILITY rules. These are deliberately simple, harmless,
+# detection-only rules that help a student SOC see common discovery/scan
+# behavior in a home lab. They do not exploit, block (unless your Suricata
+# runs in IPS mode — by default these are alert rules), or reference any
+# real third-party indicators.
+#
+# SID range: 1000001+ is the standard local/custom range.
+# Revision: bump "rev" when you change a rule's logic, and note the change
+# in rule-documentation.md.
+#
+# Variables: $HOME_NET and $EXTERNAL_NET come from suricata.yaml. Make sure
+# $HOME_NET actually matches your lab networks, or these rules are theater.
+#
+# Validate before loading:  suricata -T -c /etc/suricata/suricata.yaml
+# (adjust the path to your install)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# SID 1000001 — ICMP ping sweep pattern
+# One external/lab source sending ICMP echo requests to many hosts in a
+# short window. Uses thresholding so one ping doesn't fire it.
+# ATT&CK: T1018 Remote System Discovery (partial — network discovery behavior)
+# -----------------------------------------------------------------------------
+alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:"LAB IDS ICMP Sweep - Many Echo Requests from Single Source"; itype:8; detection_filter:track by_src, count 20, seconds 60; classtype:attempted-recon; sid:1000001; rev:1;)
+
+# Variant note: in many home labs the "attacker" is inside $HOME_NET too
+# (your own test machine). If your sensor sits where lab-internal sweeps
+# originate from HOME_NET addresses, use the rule below INSTEAD and expect
+# it to fire on your own testing — that's the tuning lesson.
+# alert icmp $HOME_NET any -> $HOME_NET any (msg:"LAB IDS ICMP Sweep - Internal"; itype:8; detection_filter:track by_src, count 20, seconds 60; classtype:attempted-recon; sid:1000011; rev:1;)
+
+# -----------------------------------------------------------------------------
+# SID 1000002 — TCP port scan pattern (SYNs to many ports, one target)
+# detection_filter counts events per destination so a normal client making
+# a few connections does not trip it; a scanner touching many ports does.
+# Tune the count to your baseline — web browsing and updates can be chatty.
+# ATT&CK: T1046 Network Service Discovery
+# -----------------------------------------------------------------------------
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"LAB IDS Possible Port Scan - Many SYN to Single Host"; flags:S; detection_filter:track by_dst, count 30, seconds 60; classtype:attempted-recon; sid:1000002; rev:1;)
+
+# -----------------------------------------------------------------------------
+# SID 1000003 — Outbound connection to a LAB TEST indicator
+# The destination below is an RFC 5737 documentation address
+# (203.0.113.0/24 is TEST-NET-3, reserved for examples — it is NOT a real
+# malicious IP). Replace it in YOUR lab with an indicator you control
+# (e.g. a test VM) to practice the "known-bad destination" workflow safely.
+# Do not paste public threat-intel IPs into a portfolio repo as if they
+# were findings from your lab.
+# -----------------------------------------------------------------------------
+alert tcp $HOME_NET any -> 203.0.113.10 any (msg:"LAB IDS Outbound Connection to LAB TEST Indicator (documentation IP)"; classtype:trojan-activity; sid:1000003; rev:1;)
+
+# -----------------------------------------------------------------------------
+# SID 1000004 — DNS query for a LAB TEST domain
+# "lab-test-indicator.example" uses the reserved .example TLD — it cannot
+# resolve on the real internet. Use it to verify your DNS visibility path:
+# querying it from a lab host should fire this rule. Replace with domains
+# you control for further tests; never use a real malware domain here.
+# -----------------------------------------------------------------------------
+alert dns $HOME_NET any -> any any (msg:"LAB IDS DNS Query for LAB TEST Domain"; dns.query; content:"lab-test-indicator.example"; nocase; classtype:trojan-activity; sid:1000004; rev:1;)
+
+# -----------------------------------------------------------------------------
+# SID 1000005 — Cleartext protocol use to watch: Telnet connection attempt
+# Telnet (TCP/23) has no business in a modern lab. This fires on the SYN to
+# port 23 so even an attempted connection is visible. If you intentionally
+# run a telnet honeypot/test service, scope this rule to exclude it and
+# write down why in rule-documentation.md.
+# -----------------------------------------------------------------------------
+alert tcp $HOME_NET any -> $HOME_NET 23 (msg:"LAB IDS Telnet Connection Attempt (cleartext protocol)"; flags:S; classtype:policy-violation; sid:1000005; rev:1;)
+
+# -----------------------------------------------------------------------------
+# SID 1000006 — SMB connection attempt from outside HOME_NET
+# File-sharing ports should never be reachable from outside the lab.
+# Fires on inbound SYN to TCP/445. (A similar rule for 139 is easy to add;
+# one is enough to teach the pattern.)
+# -----------------------------------------------------------------------------
+alert tcp $EXTERNAL_NET any -> $HOME_NET 445 (msg:"LAB IDS Inbound SMB Connection Attempt from External"; flags:S; classtype:attempted-admin; sid:1000006; rev:1;)
+
+# =============================================================================
+# End of local rules. Keep this file small and understood: six rules you
+# can explain beat sixty rules you copied.
+# =============================================================================
