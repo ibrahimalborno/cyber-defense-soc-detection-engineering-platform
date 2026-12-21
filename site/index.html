@@ -1,25 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cyber Defense &amp; SOC Detection Engineering Platform</title><link rel="stylesheet" href="styles.css"><script defer src="script.js"></script></head><body>
-<nav><a class="logo" href="#"><b>&gt;_</b> Ibrahim Alborno</a><div class="links"><a href="#rules">Detections</a><a href="#coverage">Coverage</a><a href="#simulation">Run campaign ↓</a></div></nav>
-<main><header><div><div class="tag">PROJECT / SECURITY OPERATIONS</div><h1>Cyber Defense &amp; SOC Detection <mark>Engineering Platform</mark></h1>
-<p>A security operations (SOC) lab for centralized log monitoring and detection engineering: logs are collected into a SIEM (Splunk / Elastic), network intrusions are detected with Suricata rules and alerts, endpoints and services are investigated with OpenVAS and Nmap, and incidents are documented with a consistent response process.</p><a class="pill" href="#simulation">Run the campaign ↓</a></div><svg viewBox="0 0 510 460" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-<defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#b9b8b2"/></pattern>
-<g id="server" stroke="#141414" stroke-width="3" stroke-linejoin="round">
-<path fill="#faf8f5" d="M100 125 254 45 408 125V181L254 261 100 181Z"/>
-<path fill="#141414" d="M254 205 408 125V181L254 261Z"/>
-<path fill="#efeee9" d="M100 125 254 205 408 125 254 45Z"/>
-<g transform="matrix(1 .52 0 1 100 125)"><rect x="16" y="19" width="67" height="17" rx="4" fill="#141414"/><path stroke="#cf0" stroke-width="5" d="M23 27h8m5 0h8m5 0h8"/><circle cx="128" cy="28" r="8" fill="#cf0"/></g>
-<path stroke="#faf8f5" d="M278 209v25m7-29v25m7-29v25m7-29v25m7-29v25m7-29v25"/></g></defs>
-<rect width="100%" height="100%" fill="url(#dots)"/>
-<g stroke="#141414" stroke-width="2" fill="#cf0"><path fill="none" d="M94 33v48L33 114v115l92 49M448 48v34l25 14v115l-90 50M37 371h65l60-34M255 360v70h94"/><circle cx="94" cy="33" r="7"/><circle cx="448" cy="48" r="7"/><circle cx="37" cy="371" r="7"/><circle cx="349" cy="430" r="7"/></g>
-<path d="M95 323 254 410 424 320 257 241Z" fill="#141414"/>
-<use href="#server" y="132"/><use href="#server" y="66"/><use href="#server"/>
-<path d="M192 123l41-21m-21 31 41-21m-21 31 41-21m-21 31 41-21" stroke="#141414" stroke-width="6"/>
-<g stroke="#141414" stroke-width="4" stroke-linejoin="round"><path d="M379 192Q418 225 457 225V290Q457 354 379 399Q301 354 301 290V225Q340 225 379 192" fill="#141414"/>
-<path d="M387 185Q426 218 465 218V283Q465 347 387 392Q309 347 309 283V218Q348 218 387 185" fill="#cf0"/>
-<path d="M387 207Q418 230 449 232V283Q449 334 387 373Q325 334 325 283V232Q356 230 387 207" fill="none" stroke-width="2"/>
-<path d="M354 287l23 23 44-50" fill="none" stroke-width="13"/></g></svg></header>
+<nav><a class="logo" href="#"><b>&gt;_</b> Ibrahim Alborno</a><div class="links"><a href="#rules">Detections</a><a href="#demo">Evidence</a><a href="#coverage">Coverage</a><a href="#simulation">Simulation ↘</a></div></nav>
+<main><header><div><div class="tag">PROJECT / SECURITY OPERATIONS</div><h1>Cyber Defense <br>&amp; SOC Detection <br><mark>Engineering</mark> Platform</h1>
+<p>A security operations (SOC) lab for centralized log monitoring and detection engineering: logs are collected into a SIEM (Splunk / Elastic), network intrusions are detected with Suricata rules and alerts, endpoints and services are investigated with OpenVAS and Nmap, and incidents are documented with a consistent response process.</p><div class="heroButtons"><a class="pill" href="#simulation">Run the campaign</a><a href="#rules">Explore rules ↓</a></div></div>
+<div class="scope">
+<div class="scopeTop"><b>✳ Signal terrain</b><span>Synthetic / 01</span></div>
+<canvas id="terrain" width="1200" height="1040" aria-label="Interactive lime wireframe landscape with three synthetic signal peaks"></canvas>
+<div class="scopeBottom"><span id="signal">Interactive</span><button type="button" id="sweep">▷ Scan terrain</button></div>
+</div></header>
 <section class="split"><h2>What I built</h2><div class="rows"><p><small>01</small>I collect endpoint, firewall and network logs in Splunk or Elastic.</p><p><small>02</small>I use Suricata for network traffic and Splunk searches for log review.</p><p><small>03</small>I check the time, host and user before I classify an alert.</p><p><small>04</small>I document the evidence and my decision in an incident report.</p></div></section>
 <section id="rules"><small>Written / Not yet run</small><h2>Detection rules</h2><div class="grid"><article><small>SID 1000001 / Written</small><h3>LAB IDS ICMP Sweep - Many Echo Requests from Single Source</h3><p><b>Trigger</b> · External echo requests to my lab, grouped by source. The filter uses 20 requests in 60 seconds.</p><p><b>Check</b> · I compare the destination list with my monitoring schedule.</p><p><b>Next</b> · I document repeated checks separately from discovery across hosts.</p><details><summary>Also written in Sigma</summary><pre>title: &quot;LAB IDS ICMP Sweep - Many Echo Requests from Single Source Events&quot;
 id: &quot;13aa4cdb-cad0-49ba-96a6-2236e0dd6782&quot;

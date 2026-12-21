@@ -37,6 +37,7 @@ el('limits').textContent = 'I compare more than '+lab.scan.count+' SYN packets p
 
 function write(id, line) {
   const box = el(id)
+  if (id==='feed') box.classList.add('hit')
   box.textContent += (box.textContent ? '\n' : '') + line
   box.scrollTop = box.scrollHeight
 }
@@ -49,11 +50,14 @@ function buttons() {
     active ? 'Inject '+names[stage] : 'Start the campaign'
 }
 function highlight(...ids) {
+  if (!ids.length) routePackets(null)
   document.querySelectorAll('.node').forEach(node => node.classList.toggle('lit',ids.includes(node.id)))
   el('network').classList.toggle('flow',!!ids.length)
 }
 function reset() {
   generation++
+  el('network').classList.remove('isolated','risk')
+  el('feed').classList.remove('hit')
   clearInterval(clock)
   stage = 0
   active = busy = false
@@ -110,6 +114,8 @@ function finish(stopped) {
   clearInterval(clock)
   generation++
   active = busy = false
+  el('network').classList.toggle('isolated',stopped)
+  el('network').classList.toggle('risk',!stopped)
   const outcome = stopped ? 'Server isolated. Exfiltration stopped.' : 'Exfiltration completed in the simulation.'
   if (stopped) el('bytes').textContent = '0 B released · isolated'
   el('host').textContent = stopped ? 'Server · Isolated' : 'Server · Compromised'
@@ -125,6 +131,7 @@ function finish(stopped) {
   card.scrollIntoView({block:'nearest',behavior:'instant'})
 }
 function transfer() {
+  el('network').classList.add('risk')
   deadline = performance.now()+8000
   function tick() {
     const left = Math.max(0,deadline-performance.now())
@@ -157,10 +164,11 @@ async function play(kinds, button) {
     button.textContent = 'Injecting…'
     el('network').scrollIntoView({block:'start',behavior:'instant'})
   }
-  const pause = () => new Promise(resolve=>setTimeout(resolve,225))
+  const pause = () => new Promise(resolve=>setTimeout(resolve,370))
   let detected = false
   for (const kind of kinds) {
     highlight('server',...(['smb','ping'].includes(kind)?['desks']:['wall','internet']))
+    routePackets(kind)
     const event = sample(kind)
     for (const line of event.logs) {
       if (token!==generation) return
@@ -228,3 +236,175 @@ for (const [name, source] of Object.entries(downloads)) {
   a.textContent = name+' ↓'
   el('downloads').append(a)
 }
+
+
+// Synthetic signal landscape. Motion begins with a pointer or the scan control.
+function buildTerrain() {
+  const canvas = el('terrain')
+  const ctx = canvas.getContext('2d')
+  const lime = '#ccff00'
+  const peaks = [[.28,.55,112],[.56,.32,190],[.76,.62,94]]
+  let frame, phase = .5, yaw = 0, startTime, playing = false
+  const bump = (x,z,a,b,w) => Math.exp(-((x-a)**2+(z-b)**2)/w)
+  function project(x,z) {
+    const u = x + yaw*(z-.5)
+    let height = 7*Math.sin(21*x+z*7)*Math.cos(z*12)+4*Math.sin(z*29-x*9)
+    for (const [a,b,h] of peaks) {
+      const r = bump(x,z,a,b,.013)
+      height += h*(.66*r+.34*r**7)*(1+.12*Math.sin(50*x+12*z)+.06*Math.cos(80*z))
+    }
+    height += 32*bump(x,z,.45,.62,.05)+18*bump(x,z,.84,.22,.024)
+    height += (playing?28:6)*Math.exp(-(((x-phase)*16)**2))
+    return [300+(u-.5)*(585+240*z),241+235*z-height, height]
+  }
+  function line(points,color,width=1) {
+    ctx.beginPath()
+    points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y))
+    ctx.strokeStyle=color
+    ctx.lineWidth=width
+    ctx.stroke()
+  }
+  function draw() {
+    const w = canvas.width
+    ctx.setTransform(w/600,0,0,w/600,0,0)
+    ctx.clearRect(0,0,600,520)
+    const glow = ctx.createRadialGradient(320,235,6,320,235,290)
+    glow.addColorStop(0,'#c8ff0026')
+    glow.addColorStop(1,'#c8ff0000')
+    ctx.fillStyle=glow
+    ctx.fillRect(0,0,600,520)
+    const grad = ctx.createLinearGradient(0,100,0,472)
+    grad.addColorStop(0,'#eaff84')
+    grad.addColorStop(.45,lime)
+    grad.addColorStop(.82,'#779a13')
+    grad.addColorStop(1,'#243016')
+    let back
+    for (let j=0;j<=68;j++) {
+      const row = Array.from({length:121},(_,i)=>project(i/120,j/68))
+      ctx.beginPath()
+      for(const [x,y] of row) ctx.lineTo(x,y)
+      ctx.lineTo(760,530)
+      ctx.lineTo(-160,530)
+      ctx.fillStyle='#0d120d'
+      ctx.fill()
+      if (back) for(let k=0;k<=120;k+=2) {
+        if(row[k][1]>back[k][1]) line([back[k],row[k]],'#bafa005e',.72)
+      }
+      line(row,grad,j%4===0?1.55:.88)
+      back=row
+    }
+    if(playing) {
+      const x=phase*600
+      const light=ctx.createLinearGradient(x-80,0,x+2,0)
+      light.addColorStop(0,'#ccff0000')
+      light.addColorStop(1,'#ccff0040')
+      ctx.fillStyle=light
+      ctx.fillRect(x-80,50,80,390)
+      line([[x,55],[x,440]],lime,1.6)
+    }
+    peaks.forEach(([a,b],i)=>{
+      const [x,y] = project(a,b)
+      const strength=Math.exp(-(((a-phase)*9)**2))
+      ctx.shadowColor=lime
+      ctx.shadowBlur=15
+      ctx.fillStyle=lime
+      ctx.beginPath()
+      ctx.arc(x,y,5+strength*2,0,2*Math.PI)
+      ctx.fill()
+      ctx.shadowBlur=0
+      ctx.strokeStyle='#eaffb7'
+      ctx.beginPath()
+      ctx.arc(x,y,12+strength*12,0,2*Math.PI)
+      ctx.stroke()
+      line([[x,y-12],[x,y-39],[x+16,y-55],[x+47,y-55]],'#e9ede0aa')
+      ctx.font='bold 15px monospace'
+      ctx.fillStyle='#faffec'
+      ctx.fillText('0'+(i+1),x+20,y-61)
+    })
+  }
+  const button=el('sweep')
+  function tick(t) {
+    phase=Math.min(1,(t-startTime)/3400)
+    yaw=.13*Math.sin(phase*2*Math.PI)
+    if(phase>=1) {
+      playing=false
+      button.textContent='↻ Replay scan'
+      el('signal').textContent='Sweep complete'
+    } else frame=requestAnimationFrame(tick)
+    draw()
+  }
+  button.onclick=()=>{
+    cancelAnimationFrame(frame)
+    playing=!playing&&!reduced.matches
+    button.textContent=playing?'■ Stop scan':'↻ Replay scan'
+    el('signal').textContent=playing?'Scanning':reduced.matches?'Sweep complete':'Stopped'
+    if (playing) {
+      startTime=performance.now()
+      frame=requestAnimationFrame(tick)
+    } else if(reduced.matches) {
+      phase=1
+      draw()
+    }
+  }
+  canvas.onpointermove=e=>{
+    if(playing||reduced.matches) return
+    phase=e.offsetX/canvas.clientWidth
+    yaw=(phase-.5)*.32
+    cancelAnimationFrame(frame)
+    frame=requestAnimationFrame(draw)
+  }
+  canvas.onclick=()=>button.click()
+  new ResizeObserver(()=>{
+    canvas.width=Math.min(1440,Math.round(canvas.clientWidth*devicePixelRatio))
+    canvas.height=canvas.width*520/600
+    draw()
+  }).observe(canvas)
+}
+buildTerrain()
+
+
+// Draw the active path on the same coordinate grid as the host icons.
+function routePackets(kind) {
+  const svg=el('network').querySelector('svg')
+  svg.querySelector('.route')?.remove()
+  if (!kind) return
+  const compact = narrow.matches
+  const inbound = compact ? 'M85 60 H315 V180' : 'M103 117 H565'
+  const outbound = compact ? 'M315 180 V60 H85' : 'M565 117 H103'
+  const internal = compact ? ['M315 180 H85','M315 180 V300'] :
+    ['M565 117 L798 50','M565 117 L798 184']
+  const routes = kind==='smb' ? internal : kind==='ping' ? [inbound,...internal] :
+    ['dns','beacon'].includes(kind) ? [outbound] : [inbound]
+  const group=document.createElementNS(svg.namespaceURI,'g')
+  group.setAttribute('class','route')
+  for(const d of routes) {
+    const path=document.createElementNS(svg.namespaceURI,'path')
+    path.setAttribute('d',d)
+    path.setAttribute('pathLength','100')
+    group.append(path)
+  }
+  svg.insertBefore(group,el('internet'))
+}
+
+const signatures=[
+ [3,16,3,16,3,16,3,16,3,16,3,16,3],
+ [1,5,2,8,3,12,4,16,5,20,6,24,7],
+ [3,3,3,3,3,25,3,3,3,3,3,3,3],
+ [5,12,8,3,18,9,13,5,16,20,5,3,10],
+ [1,1,4,5,22,22,22,22,22,6,4,1,1],
+ [2,4,12,4,2,4,2,4,2,4,12,4,2],
+ [2,3,3,2,5,6,19,21,24,21,23,22,24]
+]
+document.querySelectorAll('#rules article').forEach((card,i)=>{
+  const glyph=document.createElement('span')
+  glyph.className='signature'
+  glyph.setAttribute('aria-hidden','true')
+  for (const [j,height] of signatures[i].entries()) {
+    const bar=document.createElement('i')
+    bar.style.height=height+'px'
+    bar.style.animationDelay=(j*.045)+'s'
+    glyph.append(bar)
+  }
+  card.prepend(glyph)
+})
+
