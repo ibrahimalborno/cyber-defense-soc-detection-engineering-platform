@@ -76,7 +76,7 @@ This project builds that visibility layer as a small SOC platform:
 
 ## Architecture
 
-- Architecture diagram: [`diagrams/soc-architecture-diagram.png`](diagrams/)
+- Architecture diagram: [`diagrams/soc-architecture.mmd`](diagrams/soc-architecture.mmd)
   *Architecture diagram.*
 - Full design: [`docs/soc-architecture.md`](docs/soc-architecture.md)
 
@@ -90,6 +90,38 @@ sources in this lab are listed in `docs/soc-architecture.md`.*
 
 ## Detection Engineering
 
+All entries below are **Written**. I have no live results yet.
+
+| Detection | Source | Sigma |
+| --- | --- | --- |
+| LAB IDS ICMP Sweep - Many Echo Requests from Single Source | SID 1000001 | [icmp-sweep.yml](detections/sigma/icmp-sweep.yml) |
+| LAB IDS Possible Port Scan - Many SYN to Single Host | SID 1000002 | [port-scan.yml](detections/sigma/port-scan.yml) |
+| LAB IDS Outbound Connection to LAB TEST Indicator (documentation IP) | SID 1000003 | [test-ip.yml](detections/sigma/test-ip.yml) |
+| LAB IDS DNS Query for LAB TEST Domain | SID 1000004 | [test-dns.yml](detections/sigma/test-dns.yml) |
+| LAB IDS Telnet Connection Attempt (cleartext protocol) | SID 1000005 | [telnet.yml](detections/sigma/telnet.yml) |
+| LAB IDS Inbound SMB Connection Attempt from External | SID 1000006 | [inbound-smb.yml](detections/sigma/inbound-smb.yml) |
+| Failed Login Detection | failed-login-detection.spl | [failed-logins.yml](detections/sigma/failed-logins.yml) |
+
+### Sigma
+I wrote [seven Sigma files](detections/sigma/README.md). I keep the packet fields and the login fields separate.
+
+### Evasion and tuning
+I use an [offline comparison](tests/evasion/evasion-test-plan.md) to review timing and false positives. I record the original rule and the candidate separately.
+
+### Beaconing
+I wrote [beaconing_search.spl](detections/beaconing/beaconing.md). I compare regular and irregular event times for each pair of hosts.
+
+### Coverage
+I track each detection in [my coverage map](docs/attack-coverage.md). I leave indicators unmapped when they cannot identify a technique.
+
+I use these supporting entries during review:
+
+- Successful logon after failure burst · Alert 2 (configuration only)
+- Authentication Monitoring · authentication-monitoring.spl
+- Network Activity Review · network-activity.spl
+
+[Project page](site/index.html) · [GitHub](https://github.com/ibrahimalborno/cyber-defense-soc-detection-engineering-platform) · [Session checklist](docs/session.md)
+
 Detection content in this repo is written to be read and reused:
 
 - **SIEM searches**: `siem/splunk/searches/` contains Splunk SPL searches
@@ -100,7 +132,7 @@ Detection content in this repo is written to be read and reused:
   documents how the searches become scheduled alerts (schedule, threshold,
   severity, and what the analyst should do).
 - **Suricata rules**: `ids/suricata/rules/local.rules` contains harmless,
-  documented lab rules (SIDs 1000001+) aimed at lab visibility: scans,
+  documented lab rules (SIDs 1000001–1000006) aimed at lab visibility: scans,
   ICMP sweeps, and suspicious connection patterns. Rule-by-rule notes are
   in `ids/suricata/rules/rule-documentation.md`.
 - **Detection catalog**: `docs/detection-engineering.md` lists the
@@ -185,8 +217,6 @@ work are recorded in [`docs/lessons-learned.md`](docs/lessons-learned.md).
 
 ## Future Improvements
 
-- Add Sigma-style, tool-neutral detection documentation alongside the
-  Splunk/Suricata-specific content.
 - Forward pfSense logs from the companion network lab into this SIEM and
   document the integration end-to-end.
 - Add dashboards for authentication trends and top talkers, with sanitized
@@ -197,9 +227,11 @@ work are recorded in [`docs/lessons-learned.md`](docs/lessons-learned.md).
 ## Repository Structure
 
 ```
-soc-detection-engineering-lab/
+cyber-defense-soc-detection-engineering-platform/
 ├── README.md
-├── PORTFOLIO_NOTES.md
+├── detections/
+├── tests/
+├── site/
 ├── LICENSE
 ├── docs/
 │   ├── soc-architecture.md
@@ -223,8 +255,7 @@ soc-detection-engineering-lab/
 ├── scripts/
 │   └── log-sanitizer.py
 ├── diagrams/          (architecture diagrams)
-├── screenshots/       (sanitized screenshots)
-└── FINISHING_CHECKLIST.md
+└── .gitignore
 ```
 
 ## Related Project
@@ -232,7 +263,7 @@ soc-detection-engineering-lab/
 This repository is one of a matched set of three:
 
 - **Repo 1: Enterprise Network & Cloud Security Architecture** ([enterprise-network-cloud-security-lab](https://github.com/ibrahimalborno/enterprise-network-cloud-security-lab)): builds and secures on-prem-style infrastructure (segmentation, firewall policy, VPN, cloud networking).
-- **Repo 2: this repo, Cyber Defense & SOC Detection Engineering Platform** ([soc-detection-engineering-lab](https://github.com/ibrahimalborno/soc-detection-engineering-lab)): monitors and defends that kind of infrastructure (SIEM monitoring, IDS detection, incident response).
+- **Repo 2: this repo, Cyber Defense & SOC Detection Engineering Platform** ([cyber-defense-soc-detection-engineering-platform](https://github.com/ibrahimalborno/cyber-defense-soc-detection-engineering-platform)): monitors and defends that kind of infrastructure (SIEM monitoring, IDS detection, incident response).
 - **Repo 3: Enterprise Hybrid Cloud Security Engineering Lab** ([hybrid-cloud-security-engineering](https://github.com/ibrahimalborno/hybrid-cloud-security-engineering)): extends the same approach into hybrid AWS + Azure cloud with IaC and DevSecOps (Terraform, Ansible, GitHub Actions), the flagship of the set.
 
 Together they show the full arc: build the infrastructure, detect on it, then rebuild and secure it in hybrid cloud.

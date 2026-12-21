@@ -1,0 +1,10 @@
+title: "LAB IDS Outbound Connection to LAB TEST Indicator (documentation IP)"
+id: "e226ec2e-5755-4556-9fce-233387100699"
+status: "test"
+description: "A lab host sends TCP traffic to 203.0.113.10, a documentation address."
+references: ["https://attack.mitre.org/techniques/T1071/"]
+author: "Ibrahim Alborno"
+falsepositives: ["Planned lab traffic"]
+level: "medium"
+logsource: {"category": "firewall"}
+detection: {"selection": {"protocol": "tcp", "src_zone": "home", "dest_ip": "203.0.113.10"}, "condition": "selection"}

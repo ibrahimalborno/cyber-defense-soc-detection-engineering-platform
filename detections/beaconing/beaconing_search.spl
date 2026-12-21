@@ -1,0 +1,20 @@
+``` I select one outbound connection-start record per session using my lab zone fields. ```
+index=PLACEHOLDER_INDEX sourcetype=PLACEHOLDER_SOURCETYPE src_zone=home dest_zone=external event_type=connection_start
+``` I put each host pair in time order. ```
+| sort 0 src dest _time
+``` I keep the previous timestamp for this pair. ```
+| streamstats current=f window=1 last(_time) AS previous BY src dest
+``` I calculate the interval in seconds. ```
+| eval gap=_time-previous
+``` I drop the first event for each pair. ```
+| where isnotnull(gap)
+``` I measure the average and spread of the intervals. ```
+| stats count AS intervals avg(gap) AS mean_seconds stdev(gap) AS spread BY src dest
+``` I skip short samples and zero averages. ```
+| where intervals>=8 AND mean_seconds>0
+``` I scale the spread by the average. ```
+| eval variation=spread/mean_seconds
+``` I use 10 percent as a starting point for review. ```
+| where variation<=0.1
+``` I review the most regular pairs first. ```
+| sort 0 variation

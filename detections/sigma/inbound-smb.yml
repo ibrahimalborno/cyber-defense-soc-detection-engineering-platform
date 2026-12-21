@@ -1,0 +1,10 @@
+title: "LAB IDS Inbound SMB Connection Attempt from External"
+id: "53ca33c7-1fb1-4692-b887-1c4a4dcd7521"
+status: "test"
+description: "An external source sends a TCP SYN to a lab address on port 445."
+references: ["https://attack.mitre.org/techniques/T1021/002/"]
+author: "Ibrahim Alborno"
+falsepositives: ["Approved file sharing"]
+level: "medium"
+logsource: {"category": "firewall"}
+detection: {"selection": {"protocol": "tcp", "flags": "S", "src_zone": "external", "dest_zone": "home", "dest_port": 445}, "condition": "selection"}

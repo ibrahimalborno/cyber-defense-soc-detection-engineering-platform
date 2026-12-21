@@ -1,0 +1,23 @@
+title: "LAB IDS ICMP Sweep - Many Echo Requests from Single Source Events"
+id: "13aa4cdb-cad0-49ba-96a6-2236e0dd6782"
+status: "test"
+description: "I select individual events for the count rule."
+references: ["https://attack.mitre.org/techniques/T1018/"]
+author: "Ibrahim Alborno"
+falsepositives: ["Health checks"]
+level: "medium"
+tags: ["attack.t1018"]
+name: "icmp_sweep_events"
+logsource: {"category": "firewall"}
+detection: {"selection": {"protocol": "icmp", "icmp_type": 8, "src_zone": "external", "dest_zone": "home"}, "condition": "selection"}
+---
+title: "LAB IDS ICMP Sweep - Many Echo Requests from Single Source"
+id: "966d4602-1133-4ab8-99ef-0b37a22b74a5"
+status: "test"
+description: "External echo requests to my lab, grouped by source. The filter uses 20 requests in 60 seconds."
+references: ["https://attack.mitre.org/techniques/T1018/"]
+author: "Ibrahim Alborno"
+falsepositives: ["Health checks"]
+level: "medium"
+tags: ["attack.t1018"]
+correlation: {"type": "event_count", "rules": ["icmp_sweep_events"], "group-by": ["src_ip"], "timespan": "60s", "condition": {"gt": 20}}

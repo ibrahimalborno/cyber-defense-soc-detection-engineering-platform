@@ -1,0 +1,23 @@
+title: "Failed Login Detection Events"
+id: "1531b6b6-5587-42be-8d87-ad60c7975c33"
+status: "test"
+description: "I select individual events for the count rule."
+references: ["https://attack.mitre.org/techniques/T1110/"]
+author: "Ibrahim Alborno"
+falsepositives: ["Stale saved passwords"]
+level: "medium"
+tags: ["attack.t1110"]
+name: "failed_logins_events"
+logsource: {"category": "authentication"}
+detection: {"selection": [{"EventCode": 4625}, {"message|contains": "Failed password"}, {"action": "failure"}, {"status": "failure"}], "condition": "selection"}
+---
+title: "Failed Login Detection"
+id: "fdb248b0-6b72-4c86-b5a3-a3c242ad7a77"
+status: "test"
+description: "At least 10 failures from one source in a five-minute bucket, across accounts."
+references: ["https://attack.mitre.org/techniques/T1110/"]
+author: "Ibrahim Alborno"
+falsepositives: ["Stale saved passwords"]
+level: "medium"
+tags: ["attack.t1110"]
+correlation: {"type": "event_count", "rules": ["failed_logins_events"], "group-by": ["src"], "timespan": "5m", "condition": {"gte": 10}}
