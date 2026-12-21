@@ -191,3 +191,31 @@ article:is(:hover,:focus-within) .signature i{animation:beats .85s alternate 2}
 @media(max-width:500px){.signature{float:none;margin:0 0 12px}}
 @media(prefers-reduced-motion:reduce){.grid article:hover{transform:none}.grid article,.screens pre{transition:none}}
 
+/* Project navigation */
+main > section[hidden]{display:none!important}
+main > section:focus{outline:none}
+.view-switch{width:100%;position:sticky;top:0;z-index:8;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;padding:14px 0;background:#faf8f5;border-bottom:1px solid #bbb9b4}
+.view-switch a{font-size:15px;padding:10px 16px;border-radius:28px;transition:none}
+.view-switch a:hover{background:#eceae6;text-decoration:none}
+.view-switch a[aria-current]{background:#141414;color:#faf8f5}
+.view-switch a[aria-current]:before{content:'';width:8px;height:8px;border-radius:50%;background:#cf0}
+main>section{padding:40px 0}
+#demo{margin-top:20px}
+#rules .grid{display:block}
+#rules article,#rules article:hover{border:0;border-radius:0;border-top:1px solid #c7c5be;background:none;box-shadow:none;padding:0;transform:none}
+#rules article>.compact-row{border:0;margin:0}
+.compact-row>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0;padding:16px 0}
+.compact-row>summary::-webkit-details-marker{display:none}
+.compact-row>summary:after{content:'+';background:#eae8e3;color:#141414;border-radius:50%;display:grid;place-items:center;font:24px/1 Arial;width:34px;height:34px;flex:none}
+.compact-row[open]>summary:after{content:'−';background:#cf0}
+.compact-row>summary span{flex:1}
+#rules .compact-row h3,.rule-note .compact-row h2{font-size:clamp(18px,2vw,24px);margin:5px 0;letter-spacing:-.035em}
+#rules .compact-row>p{max-width:820px;margin:5px 0}
+#rules .compact-row[open],.rule-note .compact-row[open]{padding-bottom:18px}
+.rule-note.split{display:block;padding:0}
+.rule-note.split h2:before{display:none}
+#rules{padding-bottom:0}
+#overview h2{margin-bottom:22px}
+@media(max-width:920px){.view-switch a{font-size:14px;padding:8px 11px}.view-switch{gap:3px;padding:10px 0}}
+@media(max-width:660px){.view-switch{display:grid;grid-template-columns:repeat(4,1fr)}.view-switch a{width:100%;justify-content:center;padding:6px 2px;font-size:clamp(12px,3.4vw,14px)}.view-switch a[aria-current]:before{display:none}.view-switch a:last-child{grid-column:span 2}.signature{display:none}main>section{padding:28px 0}}
+@media(prefers-reduced-motion:no-preference){main>section:not([hidden]){animation:lift .3s ease-out}}
