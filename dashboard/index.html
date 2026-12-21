@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOC dashboard</title>
+<style>body{margin:0;background:#faf8f5;color:#141414}main{width:min(88%,1240px);margin:7vh auto}</style>
+<style id="dashboard-css">.soc-board{font:18px/1.5 Arial,sans-serif;color:#141414}
+.soc-board *{box-sizing:border-box}
+.soc-board small,.soc-board dt,.soc-board th{font:14px/1.5 Consolas,monospace;letter-spacing:.05em;text-transform:uppercase;color:#5c7300}
+.soc-board h2{margin:6px 0 16px;font:bold clamp(38px,4.2vw,64px)/1.06 Arial,sans-serif;letter-spacing:-.065em}
+.soc-board p{margin:6px 0;max-width:780px}
+.soc-board .soc-console{margin-top:28px;padding:clamp(16px,3vw,40px);border-radius:24px;background:#101210;color:#faf8f5}
+.soc-board dl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0}
+.soc-board dl div{border:1px solid #3d4338;background:#1b1e19;border-radius:14px;padding:clamp(12px,2vw,24px)}
+.soc-board dt,.soc-board .soc-console small{color:#cf0}
+.soc-board dd{font:bold clamp(32px,3.5vw,52px)/1.1 Consolas,monospace;margin:10px 0 0;overflow-wrap:anywhere}
+.soc-board h3{font:bold 23px/1.25 Arial,sans-serif;letter-spacing:-.035em;margin:32px 0 15px}
+.soc-board .soc-scroll,.soc-board ol{max-height:390px;overflow:auto}
+.soc-board table{width:100%;border-collapse:collapse;text-align:left}
+.soc-board table :is(td,th){background:transparent;border-bottom:1px solid #41443b;color:#faf8f5;font:16px/1.5 Arial,sans-serif;padding:14px 12px;vertical-align:top;overflow-wrap:anywhere}
+.soc-board table th{color:#b4bbac;font:14px/1.5 Consolas,monospace;position:sticky;top:0;background:#1b1e19;white-space:nowrap}
+.soc-board td small{display:block;margin-top:4px}
+.soc-board table td[colspan]{text-align:center;padding:32px 8px;color:#c0c5ba}
+.soc-board ol{padding:0 0 0 10px;list-style:none;margin:0;color:#c0c5ba;font-size:16px}
+.soc-board li{position:relative;display:flex;gap:18px;border-left:1px solid #505648;padding:10px 22px;overflow-wrap:anywhere}
+.soc-board li:before{content:"";position:absolute;left:-5px;top:17px;border:1px solid #cf0;width:8px;height:8px;border-radius:50%;background:#101210}
+.soc-board time{font:15px/1.6 Consolas,monospace;color:#cf0;white-space:nowrap}
+@media(max-width:920px){
+.soc-board dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+.soc-board table,.soc-board tbody,.soc-board tr,.soc-board table td{display:block;width:100%}
+.soc-board table thead{display:none}
+.soc-board table td{padding:6px 0;border:none}
+.soc-board td[data-label]:before{content:attr(data-label);display:block;color:#adb4a7;font:14px/1.5 Consolas,monospace;margin:0}
+.soc-board tr{border-block:1px solid #41443b}
+.soc-board li{display:block}
+.soc-board time{display:block}
+}
+</style></head><body><main><div class="soc-board">
+<small>Live run / Awaiting evidence</small>
+<h2>SOC dashboard</h2>
+<p>This dashboard is generated from the live run's alert logs. It populates after the run.</p>
+<div class="soc-console">
+<dl><div><dt>Tests run</dt><dd>—</dd></div><div><dt>Alerts fired</dt><dd>—</dd></div><div><dt>Caught</dt><dd>—</dd></div><div><dt>Missed</dt><dd>—</dd></div></dl>
+<h3>Alert table</h3>
+<div class="soc-scroll"><table aria-label="Live run alerts and search results">
+<thead><tr><th scope="col">Time · UTC</th><th scope="col">Rule name</th><th scope="col">SID</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">Verdict</th></tr></thead><tbody class="soc-rows"><tr><td colspan="6">No alert records imported.</td></tr></tbody></table></div>
+<h3>Run timeline <small>UTC</small></h3>
+<ol><li>Waiting for timestamped records.</li></ol>
+</div></div></main></body></html>

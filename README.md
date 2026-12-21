@@ -111,6 +111,9 @@ I use an [offline comparison](tests/evasion/evasion-test-plan.md) to review timi
 ### Beaconing
 I wrote [beaconing_search.spl](detections/beaconing/beaconing.md). I compare regular and irregular event times for each pair of hosts.
 
+### SOC dashboard
+I use [my SOC dashboard](dashboard/dashboard.md) to review Suricata alerts and Splunk results from one live run. I regenerate the dashboard and the website together after I review the evidence.
+
 ### Coverage
 I track each detection in [my coverage map](docs/attack-coverage.md). I leave indicators unmapped when they cannot identify a technique.
 
