@@ -59,3 +59,19 @@ I use the [regular fixture, then the random control](../detections/beaconing/bea
 ## 5. Closeout
 
 I complete the failed-login incident report and link each case to its evidence. I redact names, addresses, account identifiers, tokens and screenshots by hand after using the log sanitizer. I replace only the corresponding demo slots and update the coverage status in both files after review.
+
+## Saved-event review commands
+
+I check the configuration and time picker first. I run each line separately in Splunk on my saved events. I use the failed-login search body for the authentication case. I record an empty result as well as any match.
+
+```spl
+index=PLACEHOLDER_INDEX sourcetype=PLACEHOLDER_SOURCETYPE "alert.signature_id"=1000002
+index=PLACEHOLDER_INDEX sourcetype=PLACEHOLDER_SOURCETYPE (EventCode=4625 OR "Failed password" OR action=failure OR status=failure) | bin _time span=5m | stats count AS failed_attempts BY _time src | where failed_attempts >= 10
+index=PLACEHOLDER_INDEX sourcetype=PLACEHOLDER_SOURCETYPE "alert.signature_id"=1000001
+index=PLACEHOLDER_INDEX sourcetype=PLACEHOLDER_SOURCETYPE "alert.signature_id"=1000003
+index=PLACEHOLDER_INDEX sourcetype=PLACEHOLDER_SOURCETYPE "alert.signature_id"=1000004
+index=PLACEHOLDER_INDEX sourcetype=PLACEHOLDER_SOURCETYPE "alert.signature_id"=1000005
+index=PLACEHOLDER_INDEX sourcetype=PLACEHOLDER_SOURCETYPE "alert.signature_id"=1000006
+```
+
+I compare the original sensor record with the indexed event, then save a sanitized excerpt and screenshot. For authentication I compare the source and raw event times with the five-minute bucket.

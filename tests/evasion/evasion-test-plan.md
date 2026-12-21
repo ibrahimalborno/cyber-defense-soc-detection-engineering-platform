@@ -12,3 +12,5 @@ I use saved, labeled events only. I keep the original sensor configuration uncha
 | Burst | [FILL FROM RUN] | [FILL FROM RUN] | [FILL FROM RUN] | [FILL FROM RUN] |
 | Spread out | [FILL FROM RUN] | [FILL FROM RUN] | [FILL FROM RUN] | [FILL FROM RUN] |
 | Routine | [FILL FROM RUN] | [FILL FROM RUN] | [FILL FROM RUN] | [FILL FROM RUN] |
+
+I use 20 distinct ports in one five-minute bucket as a candidate review cutoff. I chose it for comparison. I have no measured baseline yet. I keep the original SID active and review this separate SPL result alongside it.

@@ -267,3 +267,9 @@ This repository is one of a matched set of three:
 - **Repo 3: Enterprise Hybrid Cloud Security Engineering Lab** ([hybrid-cloud-security-engineering](https://github.com/ibrahimalborno/hybrid-cloud-security-engineering)): extends the same approach into hybrid AWS + Azure cloud with IaC and DevSecOps (Terraform, Ansible, GitHub Actions), the flagship of the set.
 
 Together they show the full arc: build the infrastructure, detect on it, then rebuild and secure it in hybrid cloud.
+
+## Browser exercises
+
+I open [the project page](site/index.html) locally. I use [synthetic cases](docs/browser-lab.md) to compare detection decisions and practice isolation. I keep the simulated report separate from [live evidence](docs/session.md).
+
+I run `python scripts/sync-site.py` after changing the rules or searches. I run `python scripts/sync-site.py --check` to check the generated content without writing it.

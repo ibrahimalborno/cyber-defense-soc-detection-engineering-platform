@@ -3,3 +3,5 @@ index=PLACEHOLDER_INDEX sourcetype=PLACEHOLDER_SOURCETYPE src_zone=external dest
 | bin _time span=5m
 | stats count AS packets dc(dest_port) AS distinct_ports BY _time src dest
 | sort 0 - distinct_ports
+
+| where distinct_ports >= 20
