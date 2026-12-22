@@ -56,6 +56,7 @@ function highlight(...ids) {
   el('network').classList.toggle('flow',!!ids.length)
 }
 function reset() {
+  if (el('network').closest('.telemetry')) traceEvent('reset')
   generation++
   el('network').classList.remove('isolated','risk')
   el('feed').classList.remove('hit')
@@ -127,6 +128,7 @@ function finish(stopped) {
   card.innerHTML = '<small>Simulated incident report</small><h3>'+outcome+'</h3><ol>'+
     names.map((name,i)=>'<li>'+name+' · '+(results[i]||'Stopped')+'</li>').join('')+
     '</ol><p>Time to first detection · '+(first===null?'None':first+' s')+' (browser time)</p>'
+  traceEvent('end',stopped?'Stopped':'Complete',outcome)
   stage = 5
   buttons()
   card.scrollIntoView({block:'nearest',behavior:'instant'})
@@ -160,10 +162,11 @@ async function play(kinds, button) {
   const token = generation
   busy = true
   buttons()
+  if(active && innerWidth<=1100) document.querySelector('.trace').scrollIntoView({block:'start',behavior:'instant'})
   const before = button.textContent
   if (!active) {
     button.textContent = 'Injecting…'
-    el('network').scrollIntoView({block:'start',behavior:'instant'})
+    document.querySelector('.trace').scrollIntoView({block:'center',behavior:'instant'})
   }
   const pause = () => new Promise(resolve=>setTimeout(resolve,370))
   let detected = false
@@ -174,9 +177,11 @@ async function play(kinds, button) {
     for (const line of event.logs) {
       if (token!==generation) return
       write('stream','› '+line)
+      traceEvent(kind,'Checking',line)
       if (!reduced.matches) await pause()
     }
     if (token!==generation) return
+    traceEvent(kind,event.alerts.length?'Detected':'No match',event.alerts.length?event.alerts.join(' / '):event.reason)
     if (event.alerts.length) {
       if (el('feed').textContent==='No alerts yet.') el('feed').textContent=''
       if(first===null) first=((performance.now()-start)/1000).toFixed(2)
@@ -560,3 +565,144 @@ for(let depth=12;depth>0;depth-=2){
   layers.append(slice)
 }
 map.querySelector('svg').insertBefore(layers,el('internet'))
+
+// Both displays consume the same decisions as the simulated alert feed.
+function signalMonitor() {
+  const keys = ['ping','scan','login','beacon','smb','dns']
+  const titles = ['Ping sweep','Port scan','Failed logins','Beaconing','SMB','DNS']
+  const colors = {Waiting:'#978689',Checking:'#fff',Detected:'#ff5855','No match':'#ffbf67',Stopped:'#96d9ec'}
+  const panel = document.createElement('div')
+  panel.className = 'trace'
+  panel.innerHTML = '<div class="trace-top"><b>Signal terrain</b><span>Simulation</span></div><canvas aria-hidden="true"></canvas><div class="trace-keys"></div><div role="status" class="trace-result"></div>'
+  const map = el('network')
+  const layout = document.createElement('div')
+  layout.className = 'telemetry'
+  map.before(layout)
+  layout.append(map,panel)
+  const canvas=panel.querySelector('canvas')
+  const ctx=canvas.getContext('2d')
+  const legend=panel.querySelector('.trace-keys')
+  const result=panel.querySelector('.trace-result')
+  const mirror=canvas.cloneNode()
+  mirror.className='trace-copy'
+  const scope=document.querySelector('.scope')
+  scope.querySelector('.plot').append(mirror)
+  const summary=result.cloneNode()
+  summary.removeAttribute('role')
+  const back=document.createElement('button')
+  back.textContent='Back to simulation ↓'
+  back.onclick=()=>panel.scrollIntoView({block:'center'})
+  const live=document.createElement('div')
+  live.className='trace-live'
+  live.append(summary,back)
+  scope.append(live)
+  const cells=titles.map((title,i)=>{
+    const cell=document.createElement('div')
+    cell.innerHTML='<b>0'+(i+1)+' '+title+'</b><span></span>'
+    legend.append(cell)
+    return cell
+  })
+  let states, heights, frame, focus, pulse, history
+  function draw() {
+    const w=canvas.width
+    if (!w) return
+    ctx.setTransform(w/600,0,0,w/600,0,0)
+    ctx.clearRect(0,0,600,230)
+    const xAt=i=>50+i*100
+    function point(x,z) {
+      let h=0
+      for(let i=0;i<6;i++){
+        const dx=(x-xAt(i))/36
+        h+=heights[i]*Math.exp(-dx*dx-11*(z-.48)**2)
+      }
+      return 135+87*z-h+4*Math.sin(x*.047+z*7)
+    }
+    const gradient=ctx.createLinearGradient(0,0,600,0)
+    states.forEach((s,i)=>gradient.addColorStop(xAt(i)/600,colors[s]))
+    for(let j=0;j<=32;j++){
+      ctx.beginPath()
+      const z=j/32
+      for(let x=0;x<=600;x+=4)ctx.lineTo(x,point(x,z))
+      ctx.strokeStyle=gradient
+      ctx.globalAlpha=.94-z*.54
+      ctx.lineWidth=1.2
+      ctx.stroke()
+    }
+    ctx.globalAlpha=1
+    cells.forEach((cell,i)=>{
+      const x=xAt(i),y=point(x,.48)
+      ctx.fillStyle=colors[states[i]]
+      ctx.font='bold 17px monospace'
+      ctx.textAlign='center'
+      ctx.fillText('0'+(i+1),x,y-19)
+      ctx.beginPath()
+      ctx.arc(x,y,5,0,Math.PI*2)
+      ctx.fill()
+      if(i===focus){
+        ctx.beginPath()
+        ctx.arc(x,y,10+pulse*10,0,Math.PI*2)
+        ctx.strokeStyle=ctx.fillStyle
+        ctx.stroke()
+      }
+    })
+    if(scope.classList.contains('following')){
+      const copy=mirror.getContext('2d')
+      copy.clearRect(0,0,mirror.width,mirror.height)
+      copy.drawImage(canvas,0,0)
+    }
+  }
+  function resize(){
+    canvas.width=mirror.width=Math.round(Math.min(1500,canvas.clientWidth*devicePixelRatio))
+    canvas.height=mirror.height=Math.round(canvas.width*230/600)
+    draw()
+  }
+  function update(kind,status,detail){
+    cancelAnimationFrame(frame)
+    if(kind==='reset'){
+      states=keys.map(()=>'Waiting')
+      heights=keys.map(()=>16)
+      history=keys.map(()=>'')
+      scope.classList.remove('following')
+      scope.style.minHeight=''
+      focus=-1
+      detail='Start a stage or inject a sample to see its detection result.'
+    }else if(kind==='end'){
+      scope.classList.remove('following')
+      scope.style.minHeight=''
+      if(status==='Stopped') states=states.map(s=>['Waiting','Checking'].includes(s)?'Stopped':s)
+      if(status==='Stopped' && deadline) states[5]='Stopped'
+      focus=-1
+    }else{
+      focus=keys.indexOf(kind)
+      states[focus]=status
+      history[focus]=detail
+      if(active && !scope.classList.contains('following')) {
+        scope.style.minHeight=scope.offsetHeight+'px'
+        scope.classList.add('following')
+      }
+    }
+    cells.forEach((cell,i)=>{
+      cell.style.color=colors[states[i]]
+      cell.lastChild.textContent=states[i]
+      cell.title=history[i]
+      cell.classList.toggle('current',i===focus)
+    })
+    const text=focus<0?detail:titles[focus]+' · '+status+' — '+detail
+    result.textContent=summary.textContent=text
+    const initial=heights.slice()
+    const target=states.map(s=>({Waiting:16,Checking:68,Detected:134,'No match':42,Stopped:8})[s])
+    const started=performance.now()
+    function animate(t){
+      const f=reduced.matches?1:Math.min(1,Math.max(0,(t-started)/340))
+      pulse=Math.sin(f*Math.PI)
+      heights=target.map((h,i)=>initial[i]+(h-initial[i])*(1-(1-f)**3)+(i===focus?pulse*10:0))
+      draw()
+      if(f<1)frame=requestAnimationFrame(animate)
+    }
+    animate(started)
+  }
+  update('reset')
+  new ResizeObserver(resize).observe(canvas)
+  return update
+}
+const traceEvent=signalMonitor()

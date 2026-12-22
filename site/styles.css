@@ -238,3 +238,22 @@ main section{scroll-margin-top:64px}
 .scopeTop{z-index:2}
 @media(max-width:600px){.scope .pin:after{font-size:12px;padding:4px 6px}.scope .peakInfo{padding:14px}.plot{margin-top:25px}.scope canvas{margin:0}}
 .scope button.pin:enabled:hover,.scope button.pin:active{transform:translate(-50%,-50%)}
+
+.telemetry{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch;margin-top:18px}
+.telemetry .map{display:flex;flex-direction:column;justify-content:space-around;margin:0;min-width:0}
+.trace{background:#160f11;color:#faf8f5;padding:16px;border:1px solid #553538;border-radius:14px;min-width:0}
+.trace-top{display:flex;justify-content:space-between;color:#ff8885;font:14px monospace;text-transform:uppercase}
+.trace canvas,.scope canvas.trace-copy{display:block;width:100%;height:auto;aspect-ratio:600/230;cursor:default;margin:0}
+.trace-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font:13px/1.45 monospace}
+.trace-keys>div{border-top:1px solid currentColor;padding:5px 2px}
+.trace-keys b{display:block;color:#faf8f5;font-weight:400}
+.trace-keys .current{background:#ffffff10}
+.trace-result{padding-top:12px;font:14px/1.45 monospace;min-height:55px;overflow-wrap:anywhere}
+.scope:not(.following) .trace-copy,.scope:not(.following) .trace-live,.scope.following :is(.pin,#terrain,.peakInfo,.scopeBottom,.scopeTop){display:none}
+.scope.following .plot{padding-top:30px}
+.trace-live{padding:0 24px 24px}
+.trace-live button{margin-top:15px}
+@media(max-width:1100px){.telemetry{grid-template-columns:1fr}.trace canvas{max-width:550px;margin:auto}}
+@media(max-width:600px){.trace{padding:10px}.trace-keys{grid-template-columns:1fr 1fr}.trace-top{font-size:12px}.trace-result{font-size:13px}.telemetry{gap:8px}}
+
+.trace{scroll-margin-top:68px}.scope.following{display:flex;flex-direction:column;justify-content:center}
