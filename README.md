@@ -276,3 +276,7 @@ Together they show the full arc: build the infrastructure, detect on it, then re
 I open [the project page](site/index.html) locally. I use [synthetic cases](docs/browser-lab.md) to compare detection decisions and practice isolation. I keep the simulated report separate from [live evidence](docs/session.md).
 
 I run `python scripts/sync-site.py` after changing the rules or searches. I run `python scripts/sync-site.py --check` to check the generated content without writing it.
+
+## Analyst workspace
+
+I use the [browser exercise](site/index.html#simulation) for synthetic triage and the [live dashboard](dashboard/index.html) for imported records. I track [rule history, evidence and review decisions](docs/analyst-review.md). My [automated checks](.github/workflows/detections.yml) use temporary records only.

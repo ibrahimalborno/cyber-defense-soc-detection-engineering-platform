@@ -48,7 +48,7 @@ lab["beacon"] = dict(name="Beaconing",id="beaconing_search.spl",count=integer(r'
     max=float(re.search(r'variation<=([.\d]+)',beacon)[1]))
 lab["period"] = integer(r'regular"\?(\d+)',read("detections/beaconing/beacon.sh"))
 script = re.sub(r'^const lab = .*',lambda _: "const lab = "+json.dumps(lab,ensure_ascii=False),script,flags=re.M)
-cards = re.findall(r'<article>.*?</article>',page,re.S)
+cards = re.findall(r'<article>.*?</article>',page.split('id="rules"')[1].split('</section>')[0],re.S)
 assert len(cards)==7
 assets = ["ids/suricata/rules/local.rules","siem/splunk/searches/failed-login-detection.spl",
           "detections/beaconing/beaconing_search.spl","detections/beaconing/beacon.sh",

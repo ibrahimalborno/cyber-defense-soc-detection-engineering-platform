@@ -47,6 +47,13 @@ def records(filename, required=()):
             yield row
 
 
+def severity(raw, eve=False):
+    levels = {"high": "High", "critical": "High", "medium": "Medium", "low": "Low"}
+    if eve:
+        levels.update({"1": "High", "2": "Medium", "3": "Low"})
+    return levels.get(str(raw).strip().lower(), "Unknown")
+
+
 def events():
     path = DATA / "eve.json"
     if path.exists():
@@ -61,7 +68,7 @@ def events():
                 yield (timestamp(event["timestamp"]), str(alert["signature"]),
                        str(alert["signature_id"]), pick(event, "src_ip"),
                        pick(event, "dest_ip"), pick(event, "verdict", default="Unreviewed"),
-                       "Suricata", True)
+                       "Suricata", severity(alert.get("severity"), True), True)
 
     seen = set()
     for row in records("splunk.csv"):
@@ -83,7 +90,7 @@ def events():
                name, sid, pick(row, "src", "src_ip", "source"),
                pick(row, "dest", "dest_ip", "destination"),
                pick(row, "verdict", default="Unreviewed"),
-               "Splunk alert" if confirmed else "Splunk result", confirmed)
+               "Splunk alert" if confirmed else "Splunk result", severity(row.get("severity")), confirmed)
 
 
 def outcomes():
@@ -119,9 +126,9 @@ def view(rows, tests):
     headings = ("Time · UTC", "Rule name", "SID", "Source", "Destination", "Verdict")
     headers = "".join(f'<th scope="col">{h}</th>' for h in headings)
     body, timeline = [], []
-    for dt, name, sid, src, dest, verdict, origin, _ in rows:
+    for dt, name, sid, src, dest, verdict, origin, level, _ in rows:
         when = dt.strftime("%Y-%m-%d %H:%M:%S")
-        body.append("<tr>" + "".join(
+        body.append(f'<tr data-level="{escape(level)}">' + "".join(
             f'<td data-label="{key}">{escape(value)}' +
             (f"<small>{origin}</small>" if key == "Rule name" else "") + "</td>"
             for key, value in zip(headings, (when, name, sid, src, dest, verdict))) + "</tr>")
@@ -149,6 +156,8 @@ def main():
     tests = outcomes()
     fragment = view(rows, tests)
     css = (HERE / "console.css").read_text(encoding="utf-8")
+    client = (HERE / "workspace.js").read_text(encoding="utf-8")
+    fragment += "<script>" + client + "</script>"
     page = SITE.read_text(encoding="utf-8")
     block = START + '\n<section id="dashboard">' + fragment + '</section>\n' + END
     if START not in page:

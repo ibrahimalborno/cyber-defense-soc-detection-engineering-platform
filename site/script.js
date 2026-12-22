@@ -408,3 +408,113 @@ document.querySelectorAll('#rules article').forEach((card,i)=>{
   card.prepend(glyph)
 })
 
+
+
+function analystExercise() {
+  const host=document.createElement('div')
+  host.className='exercise'
+  el('samples').before(host)
+  host.innerHTML=`<small>Separate exercise / Synthetic evidence</small>
+  <h3>Investigate two alerts</h3>
+  <p>Review the supporting records, decide which alert needs escalation and write your handoff. Reset clears your progress.</p>
+  <div class="review-cases"></div><label>Investigation notes<textarea rows="3" placeholder="What evidence supports your decision?"></textarea></label>
+  <p role="status" class="grade"></p><button class="save">Download simulated incident report ↓</button>`
+  const notes=host.querySelector('textarea')
+  const grade=host.querySelector('.grade')
+  const cases=[
+    {title:label('scan'),record:'Synthetic · The packet count came from repeat connections to one approved service during its maintenance window. The inventory confirms the monitoring host.',answer:'False positive'},
+    {title:label('login'),record:'Synthetic · Several accounts share a source. A later success appears in the authentication log. The account owner denies the session.',answer:'Escalate'}
+  ]
+  function score(){
+    const points=cases.reduce((sum,c)=>sum+Number(c.kept)+Number(c.choice===c.answer),0)
+    grade.textContent='Investigation score · '+points+'/4 · one point per saved record and correct decision.'
+  }
+  for(const c of cases){
+    const item=document.createElement('div')
+    item.innerHTML='<b></b><details><summary>Inspect evidence</summary><p></p><button>Collect evidence</button></details><div class="actions"><button>Escalate</button><button>False positive</button></div><p class="feedback"></p>'
+    item.querySelector('b').textContent=c.title
+    item.querySelector('p').textContent=c.record
+    item.querySelector('details button').onclick=e=>{
+      c.kept=true
+      e.target.textContent='Evidence collected ✓'
+      score()
+    }
+    item.querySelectorAll('.actions button').forEach(b=>b.onclick=()=>{
+      c.choice=b.textContent
+      item.querySelectorAll('.actions button').forEach(other=>other.setAttribute('aria-pressed',String(other===b)))
+      item.querySelector('.feedback').textContent=c.choice===c.answer?'Decision supported by the synthetic record.':'Check the context again.'
+      score()
+    })
+    host.querySelector('.review-cases').append(item)
+  }
+  host.querySelector('.save').onclick=()=>{
+    const text=['SIMULATION ONLY',grade.textContent,...cases.map(c=>[c.title,c.choice||'Pending',c.kept?c.record:'No evidence collected'].join('\n')),notes.value,el('report').hidden?'Campaign unfinished':el('report').innerText].join('\n\n')
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}))
+    a.download='simulation-review.txt'
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }
+  el('reset').addEventListener('click',()=>{host.remove();analystExercise()},{once:true})
+  score()
+}
+analystExercise()
+const matrix=document.createElement('div')
+matrix.className='matrix'
+const coverageRows=[...el('coverage').querySelectorAll('tbody tr')]
+for(const group of ['All','T1018','T1046','T1110','Unmapped']){
+  const b=document.createElement('button')
+  b.textContent=group+' · '+coverageRows.filter(r=>group==='All'||r.cells[0].textContent.startsWith(group)).length
+  b.setAttribute('aria-pressed',String(group==='All'))
+  b.onclick=()=>{
+    matrix.querySelectorAll('button').forEach(other=>other.setAttribute('aria-pressed',String(other===b)))
+    coverageRows.forEach(r=>r.hidden=group!=='All'&&!r.cells[0].textContent.startsWith(group))
+  }
+  matrix.append(b)
+}
+el('coverage').querySelector('table').before(matrix)
+const map=el('network')
+const tilt=document.createElement('button')
+tilt.textContent='3D view'
+tilt.setAttribute('aria-pressed','false')
+map.querySelector('.bar').append(tilt)
+tilt.onclick=()=>tilt.setAttribute('aria-pressed',String(map.classList.toggle('angled')))
+map.onpointermove=e=>{
+  if(!reduced.matches && map.classList.contains('angled')){
+    const x=(e.clientX-map.getBoundingClientRect().left)/map.clientWidth-.5
+    map.style.setProperty('--yaw',x*20+'deg')
+  }
+}
+const theme=document.createElement('button')
+theme.textContent='Light mode'
+el('reset').before(theme)
+theme.onclick=()=>theme.textContent=el('simulation').classList.toggle('light-lab')?'Dark mode':'Light mode'
+const chapter=document.createElement('div')
+chapter.className='chapter'
+chapter.innerHTML='<a href="#rules">Rules</a><a href="#simulation">Campaign</a><a href="#dashboard">Dashboard</a><a href="#coverage">Coverage</a><i></i>'
+document.querySelector('header').after(chapter)
+function position(){
+  const ratio=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)
+  chapter.lastChild.style.transform='scaleX('+Math.min(1,ratio)+')'
+  const links=[...chapter.querySelectorAll('a')]
+  const current=links.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<innerHeight*.4).at(-1)
+  links.forEach(a=>a.classList.toggle('selected',a===current))
+}
+addEventListener('scroll',position,{passive:true})
+position()
+
+// Stack depth slices below each symbol when the 3D view is active.
+const layers = document.createElementNS('http://www.w3.org/2000/svg','g')
+layers.setAttribute('class','depth-layers')
+for(let depth=12;depth>0;depth-=2){
+  const slice=document.createElementNS(layers.namespaceURI,'g')
+  slice.setAttribute('transform','translate('+(-depth*.48)+' '+depth+')')
+  map.querySelectorAll('.node').forEach(node=>{
+    const clone=node.cloneNode(true)
+    clone.removeAttribute('id')
+    clone.querySelectorAll('text').forEach(t=>t.remove())
+    slice.append(clone)
+  })
+  layers.append(slice)
+}
+map.querySelector('svg').insertBefore(layers,el('internet'))
