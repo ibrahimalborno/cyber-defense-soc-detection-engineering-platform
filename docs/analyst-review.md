@@ -1,6 +1,6 @@
 # Analyst review
 
-I keep synthetic training separate from my run evidence. I use the scored exercise to compare an approved maintenance window with a disputed login. I get one point for each collected record and each correct decision. I can download my decisions, notes and campaign outcome. The campaign clock measures browser time only. The tilted network view is a perspective illustration.
+I keep synthetic training separate from my run evidence. I use the scored exercise to compare an approved maintenance window with a disputed login. I get one point for each collected record and each correct decision. I can download my decisions, notes and campaign outcome. The campaign uses a simulated clock only. The tilted network view is a perspective illustration.
 
 ## Rule history
 
