@@ -53,6 +53,8 @@ assert len(cards)==7
 assets = ["ids/suricata/rules/local.rules","siem/splunk/searches/failed-login-detection.spl",
           "detections/beaconing/beaconing_search.spl","detections/beaconing/beacon.sh",
           "tests/evasion/local-rules-v2.txt"]
+rows = [[v.strip() for v in r.split("|")[1:-1]] for r in coverage.splitlines() if r.startswith("|")][2:]
+assert all(re.fullmatch(r"Written|Lab run \d{4}-\d{2}-\d{2}: (caught|missed)",row[2]) for row in rows), "Unknown coverage status"
 for key, file, card in zip(keys, files, cards):
     rule = lab[key]
     path = "detections/sigma/"+file+".yml"
@@ -68,8 +70,9 @@ for key, file, card in zip(keys, files, cards):
     trigger = json.loads(re.findall(r'^description: (.+)',sigma,re.M)[-1])
     assert trigger in session
     body = session.split("### "+name+" · "+rule["id"]+"\n\n")[1].split("\n")[0]
+    status = next(row[2] for row in rows if name in row[1])
     check, follow = body.removeprefix(trigger).strip().split(". I ",1)
-    new = f'<article><small>{rule["id"]} / Written</small><h3>{escape(name)}</h3>'
+    new = f'<article><small>{rule["id"]} / {status}</small><h3>{escape(name)}</h3>'
     new += f'<p><b>Trigger</b> · {escape(trigger)}</p><p><b>Check</b> · {escape(check)}.</p><p><b>Next</b> · I {escape(follow)}</p>'
     new += f'<details><summary>Also written in Sigma</summary><pre>{escape(sigma)}</pre></details><small>{file}.yml</small></article>'
     page = page.replace(card,new)
@@ -77,8 +80,7 @@ for paragraph in readme.split("\n\n")[:2]:
     assert " ".join(paragraph.lstrip("# ").split()) in unescape(re.sub("<[^>]+>","",page))
 tools = [row.split("|")[2].strip().replace(chr(96),"") for row in readme.split("## Tools & Technologies")[1].split("## Architecture")[0].splitlines() if row.startswith("|")][2:]
 assert tools == re.findall(r'<span>(.*?)</span>',unescape(page.split('class="tools">')[1].split("</div>")[0]))
-rows = [r.split("|")[1:-1] for r in coverage.splitlines() if r.startswith("|")][2:]
-tbody = "".join("<tr>"+"".join(f'<td data-label="{key}">{escape(v.strip())}</td>' for key,v in zip(["Technique","Detection","Status"],r))+"</tr>" for r in rows)
+tbody = "".join("<tr>"+"".join(f'<td data-label="{key}">{escape(v)}</td>' for key,v in zip(["Technique","Detection","Status"],r))+"</tr>" for r in rows)
 page = re.sub(r'<tbody>.*?</tbody>',lambda _: "<tbody>"+tbody+"</tbody>",page,flags=re.S)
 for gap in coverage.split("## Not covered yet")[1].splitlines():
     if gap.startswith("- "):
