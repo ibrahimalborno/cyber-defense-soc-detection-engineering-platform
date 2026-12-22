@@ -179,7 +179,7 @@ def main():
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SOC dashboard</title>
-<style>body{{margin:0;background:#efe1ce;color:#141414}}main{{width:min(88%,1240px);margin:7vh auto}}</style>
+<style>body{{margin:0;background:#e1e9e6;color:#0b1a23}}main{{width:min(88%,1240px);margin:7vh auto}}</style>
 {style}</head><body><main>{fragment}</main></body></html>
 """
     for target, content in ((HERE / "index.html", standalone), (SITE, page)):

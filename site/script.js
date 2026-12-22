@@ -56,7 +56,7 @@ function buttons() {
 }
 function highlight(...ids) {
   if (!ids.length) routePackets(null)
-  document.querySelectorAll('.node').forEach(node => node.classList.toggle('lit',ids.includes(node.id)))
+  el('network').querySelectorAll('.node').forEach(node => node.classList.toggle('lit',ids.includes(node.id)))
   el('network').classList.toggle('flow',!!ids.length)
 }
 function reset() {
@@ -256,8 +256,8 @@ for (const [name, source] of Object.entries(downloads)) {
 function buildTerrain() {
   const canvas = el('terrain')
   const ctx = canvas.getContext('2d')
-  const red = '#ff403c'
-  const peaks = [[.28,.55,112],[.56,.32,190],[.76,.62,94]]
+  const mint = '#79f7de'
+  const peaks = [[.26,.40,146],[.58,.29,184],[.79,.46,130]]
   let frame, phase = .5, yaw = 0, startTime, playing = false
   const bump = (x,z,a,b,w) => Math.exp(-((x-a)**2+(z-b)**2)/w)
   const options = [
@@ -305,7 +305,7 @@ function buildTerrain() {
     }
     height += 32*bump(x,z,.45,.62,.05)+18*bump(x,z,.84,.22,.024)
     height += (playing?28:6)*Math.exp(-(((x-phase)*16)**2))
-    return [300+(u-.5)*(585+240*z),241+235*z-height, height]
+    return [300+(u-.5)*(585+240*z),(innerWidth<760?195:222)+228*z-height*.88 + 6*Math.sin(46*x+z*14)*Math.sin(12*z)+3*Math.sin(89*x+z*32), height]
   }
   function line(points,color,width=1) {
     ctx.beginPath()
@@ -316,18 +316,18 @@ function buildTerrain() {
   }
   function draw() {
     const w = canvas.width
-    ctx.setTransform(w/600,0,0,w/600,0,0)
+    ctx.setTransform(w/600,0,0,canvas.height/520,0,0)
     ctx.clearRect(0,0,600,520)
     const glow = ctx.createRadialGradient(320,235,6,320,235,290)
-    glow.addColorStop(0,'#ff302c26')
-    glow.addColorStop(1,'#ff302c00')
+    glow.addColorStop(0,'#21f9e026')
+    glow.addColorStop(1,'#21f9e000')
     ctx.fillStyle=glow
     ctx.fillRect(0,0,600,520)
     const grad = ctx.createLinearGradient(0,100,0,472)
-    grad.addColorStop(0,'#ffaaa0')
-    grad.addColorStop(.45,red)
-    grad.addColorStop(.82,'#c73236')
-    grad.addColorStop(1,'#511820')
+    grad.addColorStop(0,'#b4fff2')
+    grad.addColorStop(.45,mint)
+    grad.addColorStop(.82,'#208795')
+    grad.addColorStop(1,'#0d3449')
     let back
     for (let j=0;j<=68;j++) {
       const row = Array.from({length:121},(_,i)=>project(i/120,j/68))
@@ -335,38 +335,38 @@ function buildTerrain() {
       for(const [x,y] of row) ctx.lineTo(x,y)
       ctx.lineTo(760,530)
       ctx.lineTo(-160,530)
-      ctx.fillStyle='#150e10'
+      ctx.fillStyle='#071624'
       ctx.fill()
       if (back) for(let k=0;k<=120;k+=2) {
-        if(row[k][1]>back[k][1]) line([back[k],row[k]],'#ff48485e',.72)
+        if(row[k][1]>back[k][1]) line([back[k],row[k]],'#51dece5e',.72)
       }
-      line(row,grad,j%4===0?1.55:.88)
+      line(row,grad,j%4===0?.85:.45)
       back=row
     }
     if(playing) {
       const x=phase*600
       const light=ctx.createLinearGradient(x-80,0,x+2,0)
-      light.addColorStop(0,'#ff403c00')
-      light.addColorStop(1,'#ff403c40')
+      light.addColorStop(0,'#79f7de00')
+      light.addColorStop(1,'#79f7de40')
       ctx.fillStyle=light
       ctx.fillRect(x-80,50,80,390)
-      line([[x,55],[x,440]],red,1.6)
+      line([[x,55],[x,440 ]],mint,1.6)
     }
     peaks.forEach(([a,b],i)=>{
       const [x,y] = project(a,b)
       const strength=Math.exp(-(((a-phase)*9)**2))
-      ctx.shadowColor=red
+      ctx.shadowColor=mint
       ctx.shadowBlur=15
-      ctx.fillStyle=red
+      ctx.fillStyle=mint
       ctx.beginPath()
       ctx.arc(x,y,5+strength*2,0,2*Math.PI)
       ctx.fill()
       ctx.shadowBlur=0
-      ctx.strokeStyle='#ffc5bd'
+      ctx.strokeStyle='#cafff8'
       ctx.beginPath()
       ctx.arc(x,y,12+strength*12,0,2*Math.PI)
       ctx.stroke()
-      line([[x,y-12],[x,y-39],[x+16,y-55],[x+47,y-55]],'#f7e7e7aa')
+      
       ctx.font='bold 15px monospace'
       ctx.fillStyle='#fff7f5'
       pins[i].style.left=(x/6)+'%'
@@ -410,8 +410,8 @@ function buildTerrain() {
     selectPeak(i.indexOf(Math.min(...i)))
   }
   new ResizeObserver(()=>{
-    canvas.width=Math.min(1440,Math.round(canvas.clientWidth*devicePixelRatio))
-    canvas.height=canvas.width*520/600
+    canvas.width=Math.min(2100,Math.round(canvas.clientWidth*devicePixelRatio))
+    canvas.height=Math.round(canvas.clientHeight*devicePixelRatio)
     draw()
   }).observe(canvas)
 }
@@ -547,7 +547,7 @@ theme.onclick=()=>theme.textContent=el('simulation').classList.toggle('light-lab
 const chapter=document.createElement('div')
 chapter.className='chapter'
 chapter.innerHTML='<a href="#rules">Rules</a><a href="#simulation">Campaign</a><a href="#dashboard">Dashboard</a><a href="#coverage">Coverage</a><i></i>'
-document.querySelector('header').after(chapter)
+document.querySelector('main').prepend(chapter)
 function position(){
   const ratio=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)
   chapter.lastChild.style.transform='scaleX('+Math.min(1,ratio)+')'
@@ -578,7 +578,7 @@ map.querySelector('svg').insertBefore(layers,el('internet'))
 function signalMonitor() {
   const keys = ['ping','scan','login','beacon','smb','dns']
   const titles = ['Ping sweep','Port scan','Failed logins','Beaconing','SMB','DNS']
-  const colors = {Waiting:'#978689',Checking:'#fff',Detected:'#ff5855','No match':'#ffbf67',Stopped:'#96d9ec'}
+  const colors = {Waiting:'#98acb4',Checking:'#fff',Detected:'#72ffe0','No match':'#ffbf67',Stopped:'#96d9ec'}
   const panel = document.createElement('div')
   panel.className = 'trace'
   panel.innerHTML = '<div class="trace-top"><b>Signal terrain</b><span>Simulation</span></div><canvas aria-hidden="true"></canvas><div class="trace-keys"></div><div role="status" class="trace-result"></div>'
@@ -694,7 +694,7 @@ function signalMonitor() {
   function draw() {
     const w=canvas.width
     if (!w) return
-    ctx.setTransform(w/600,0,0,w/600,0,0)
+    ctx.setTransform(w/600,0,0,canvas.height/520,0,0)
     ctx.clearRect(0,0,600,230)
     const xAt=i=>50+i*100
     function point(x,z) {
@@ -883,9 +883,9 @@ function campaignMonitor(){
       if(tile.textContent===String(counts[i]))return
       tile.textContent=counts[i]
       if(started && !reduced.matches)tile.parentElement.animate([
-        {transform:'scale(1)',borderColor:'#473d40'},
-        {transform:'scale(1.035)',borderColor:'#ff7774',backgroundColor:'#482126'},
-        {transform:'scale(1)',borderColor:'#473d40'}
+        {transform:'scale(1)',borderColor:'#34515b'},
+        {transform:'scale(1.035)',borderColor:'#84edd5',backgroundColor:'#164842'},
+        {transform:'scale(1)',borderColor:'#34515b'}
       ],{duration:480,easing:'ease-out'})
     })
     strip.firstChild.textContent='Simulation · '+counts[1]+' matches / '+counts[2]+' detected / '+counts[3]+' missed'
@@ -952,3 +952,91 @@ function campaignMonitor(){
   }}
 }
 monitor=campaignMonitor()
+
+
+// The scroll position drives the scene. No wheel or touch events are intercepted.
+function connectLandscape(){
+  const track=document.querySelector('.story')
+  const frame=track.querySelector('header')
+  const chart=track.querySelector('.scope')
+  const scene=track.querySelector('.topography')
+  const nodes=[...scene.querySelectorAll('button')]
+  const wires=[...scene.querySelectorAll('line')]
+  const intro=track.querySelector('.intro')
+  const stage=scene.querySelector('.map-copy')
+  const clamp=v=>Math.min(1,Math.max(0,v))
+  const ease=v=>{const n=clamp(v);return n*n*(3-2*n)}
+  const targets=['internet','wall','server','desks','desks']
+  const readings=[
+    'External traffic enters the simulated network here. I check source addresses and timing.',
+    'I compare firewall decisions with Suricata events to see which connections reached the lab.',
+    'I check sign-ins and repeated connections here. This is the host I can isolate in the campaign.',
+    'I check internal SMB activity here. The inbound SMB rule only checks external sources.',
+    'I compare activity across both workstations before deciding how far an incident spread.'
+  ]
+  function choose(i){
+    nodes.forEach((node,index)=>node.setAttribute('aria-pressed',String(index===i)))
+    scene.querySelector('.node-note').textContent=readings[i]
+    wires.forEach((wire,j)=>wire.classList.toggle('hot',[[0,1],[1,2],[2,3],[2,4]][j].includes(i)))
+  }
+  nodes.forEach((node,i)=>{
+    const icon=el(targets[i]).cloneNode(true)
+    icon.removeAttribute('id')
+    icon.removeAttribute('transform')
+    icon.querySelectorAll('text').forEach(t=>t.remove())
+    if(i>=3){
+      icon.replaceChildren(...[...el('pc').children].map(x=>x.cloneNode(true)))
+    }
+    node.querySelector('svg').append(icon)
+    node.onclick=()=>choose(i)
+  })
+  choose(2)
+  let last=-1
+  function render(){
+    const height=frame.clientHeight
+    const mobile=frame.clientWidth<760
+    const p=clamp(-track.getBoundingClientRect().top/Math.max(1,track.offsetHeight-height))
+    if(last===p)return
+    last=p
+    const t=reduced.matches?Number(p>.45):ease((p-.07)/.73)
+    const fade=reduced.matches?t:ease(p/.34)
+    intro.style.opacity=1-fade
+    intro.style.transform='translateY('+(-45*fade)+'px)'
+    intro.inert=chart.inert=fade>.85
+    scene.inert=fade<=.85
+    chart.style.setProperty('--away',fade)
+    chart.style.opacity=1-ease((t-.44)/.55)
+    chart.style.transform='translateY('+(-3*t)+'%) scaleY('+(1-.78*t)+')'
+    scene.style.opacity=ease(t*3)
+    stage.style.opacity=ease((t-.27)*2)
+    scene.querySelector('.map-footer').style.opacity=ease((t-.45)*2.4)
+    const end=mobile?[[19,33],[50,33],[81,33],[29,57],[71,57]]:[[11,49],[30,49],[50,49],[81,35],[81,63]]
+    const pins=[...chart.querySelectorAll('.pin')]
+    const points=nodes.map((node,i)=>{
+      const pin=pins[Math.min(i,2)]
+      const a=parseFloat(pin.style.left)||50
+      const b=parseFloat(pin.style.top)||50
+      const x=a+(end[i][0]-a)*t
+      const y=b+(end[i][1]-b)*t
+      node.style.left=x+'%'
+      node.style.top=y+'%'
+      node.style.transform='translate(-50%,-50%) scale('+(.12+.88*t)+')'
+      node.style.opacity=i>2?ease((t-.32)*2):1
+      return [x,y]
+    })
+    wires.forEach((wire,i)=>{
+      const [a,b]=[[0,1],[1,2],[2,3],[2,4]][i]
+      for(const [j,k] of [[a,1],[b,2]]){
+        wire.setAttribute('x'+k,points[j][0]+'%')
+        wire.setAttribute('y'+k,points[j][1]+'%')
+      }
+      wire.style.strokeDashoffset=1-t
+    })
+    frame.style.setProperty('--light',ease((p-.84)/.16))
+  }
+  addEventListener('scroll',render,{passive:true})
+  addEventListener('resize',()=>{last=-1;render()})
+  reduced.addEventListener('change',()=>{last=-1;render()})
+  render()
+}
+connectLandscape()
