@@ -1,0 +1,64 @@
+# A small closed lab: outside -> router with Suricata -> workstation and server.
+# The router has no route to the internet, so test traffic stays in here.
+name: soc-lab
+x-node: &node
+  build: ./net
+  image: soc-lab-node
+  cap_add: [NET_ADMIN, NET_RAW]
+  init: true
+services:
+  router:
+    <<: *node
+    command: [router]
+    sysctls: { net.ipv4.ip_forward: "1" }
+    volumes:
+      - logs:/logs
+      - ../ids/suricata/rules:/rules:ro
+      - ../siem/splunk/searches:/searches:ro
+      - ./out:/out
+    networks:
+      outside: { ipv4_address: 10.77.50.2 }
+      workstations: { ipv4_address: 10.77.11.2 }
+      servers: { ipv4_address: 10.77.10.2 }
+  server:
+    <<: *node
+    command: [server]
+    hostname: lab-server
+    environment: { LAB_PASSWORD: "${LAB_PASSWORD:?Run Start-Lab.cmd first}" }
+    volumes: ["logs:/logs"]
+    networks: { servers: { ipv4_address: 10.77.10.10 } }
+  workstation:
+    <<: *node
+    command: [workstation]
+    environment: { LAB_PASSWORD: "${LAB_PASSWORD:?Run Start-Lab.cmd first}" }
+    volumes: ["logs:/logs"]
+    networks: { workstations: { ipv4_address: 10.77.11.20 } }
+  outside:
+    <<: *node
+    command: [outside]
+    environment: { LAB_PASSWORD: "${LAB_PASSWORD:?Run Start-Lab.cmd first}" }
+    volumes: ["logs:/logs"]
+    networks: { outside: { ipv4_address: 10.77.50.5 } }
+  splunk:
+    build: ./splunk
+    image: soc-lab-splunk
+    environment:
+      # Start-Lab.cmd fills these in after you accept Splunk's terms.
+      SPLUNK_START_ARGS: "${SPLUNK_START_ARGS:-}"
+      SPLUNK_GENERAL_TERMS: "${SPLUNK_GENERAL_TERMS:-}"
+      SPLUNK_PASSWORD: "${SPLUNK_PASSWORD:?Run Start-Lab.cmd first}"
+    ports: ["127.0.0.1:8000:8000"]
+    volumes:
+      - logs:/logs
+      - splunk-data:/opt/splunk/var
+# nat-unprotected lets the router pass traffic between these networks.
+# Docker otherwise drops packets that arrive from another lab network.
+x-net: &net
+  driver_opts: { com.docker.network.bridge.gateway_mode_ipv4: nat-unprotected }
+networks:
+  outside: { <<: *net, ipam: { config: [{ subnet: 10.77.50.0/24 }] } }
+  workstations: { <<: *net, ipam: { config: [{ subnet: 10.77.11.0/24 }] } }
+  servers: { <<: *net, ipam: { config: [{ subnet: 10.77.10.0/24 }] } }
+volumes:
+  logs:
+  splunk-data:

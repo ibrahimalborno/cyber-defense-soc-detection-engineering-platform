@@ -16,7 +16,7 @@ The full-screen campaign and the manual controls run the same simulation. The si
 
 ## Reproduction
 
-I use my Windows and Linux endpoints, pfSense firewall, Suricata sensor and Splunk. I check which forwarders, syslog feeds or file inputs I actually enabled. My exact hosts and collection settings are [FILL FROM RUN].
+I use my Windows and Linux endpoints, pfSense firewall, Suricata sensor and Splunk. I check which forwarders, syslog feeds or file inputs I actually enabled. The run on 2026-12-22 used a closed container lab on one PC, with Suricata 7.0.3 and Splunk. Its hosts and settings are in the lab folder.
 
 I use approved saved records for the seven checks. I set the time picker and substitute my own index, sourcetype and mapped fields. I search EVE alert records by signature ID. A match in an old record only confirms what I can retrieve. It does not validate the sensor. I keep replay, simulation and live results separate.
 
