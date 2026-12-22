@@ -11,7 +11,11 @@ const coverage = (() => {
   details.append(filters,table)
 
   const states = {untested:'Not simulated',detected:'Detected',mixed:'Mixed results',missed:'Missed',gap:'No rule'}
-  const intro = make('p','coverage-intro','Every rule here is written but not yet run in the real lab. Colors show simulated results from this visit.')
+  const live = explorer.coverageText.map(cells=>explorer.labResult(cells[2])).filter(Boolean)
+  const total = explorer.coverageText.length
+  const intro = make('p','coverage-intro',live.length
+    ? live.length+' of '+total+' detections have been run in the real lab, and '+live.filter(run=>run.outcome==='caught').length+' caught the test. The "Real lab" labels show those results. Colors show only simulated results from this visit.'
+    : 'Every rule here is written but not yet run in the real lab. Colors show simulated results from this visit.')
   const bar = make('div','heat-filters')
   bar.setAttribute('role','group')
   bar.setAttribute('aria-label','Filter by detection status')
@@ -33,12 +37,13 @@ const coverage = (() => {
   tip.setAttribute('role','tooltip')
   tip.id = 'heat-tip'
   tip.hidden = true
+  grid.classList.toggle('with-lab',live.length>0)
   details.before(intro,bar,grid,tools)
   document.body.append(tip)
 
   const groups = new Map()
   const tiles = []
-  function tile(group,title,detail,key,go,gap=false) {
+  function tile(group,title,detail,key,go,gap=false,run=null) {
     if (!groups.has(group)) {
       const column = make('div','heat-group')
       column.append(make('h3','',group))
@@ -49,7 +54,9 @@ const coverage = (() => {
     if (gap) node.tabIndex = 0
     const label = make('span','heat-state')
     node.append(make('b','',title),label)
-    const item = {node,label,key,detail,title,gap}
+    // Real results get their own label and never change the simulated color or count.
+    if (live.length && !gap) node.append(make('span','heat-lab','Real lab: '+(run?run.outcome:'not run')))
+    const item = {node,label,key,detail,title,gap,run}
     const show = () => hint(item)
     node.onpointerenter = node.onfocus = show
     node.onpointerleave = node.onblur = () => {tip.hidden = true}
@@ -58,12 +65,12 @@ const coverage = (() => {
     tiles.push(item)
   }
   const rows = [...explorer.coverageText].sort((a,b)=>b[0].startsWith('T')-a[0].startsWith('T'))
-  for (const [technique,detection] of rows) {
+  for (const [technique,detection,status] of rows) {
     const key = keyFor(detection)
     const group = technique.startsWith('T') ? technique : 'Checks without a technique'
     const title = explorer.titles[key] || (key==='beacon' ? 'Beaconing' : 'Success after failures')
     const go = explorer.titles[key] ? ()=>explorer.open(key) : ()=>travel(el(key==='beacon'?'beaconing':'alert-review'))
-    tile(group,title,detection,key,go)
+    tile(group,title,detection,key,go,false,explorer.labResult(status))
   }
   const gaps = [['Encrypted sessions'],['Credential dumping'],['RDP lateral movement']]
   ;[...section.querySelectorAll('ul li')].forEach((item,i)=>tile('Not covered yet',gaps[i]?.[0]||'Gap',item.textContent,null,null,true))
@@ -79,7 +86,7 @@ const coverage = (() => {
     tip.replaceChildren(make('b','',item.title),make('p','',item.detail))
     if (!item.gap) tip.append(
       make('p','','Simulation: '+(total ? hits+' of '+total+' samples detected' : item.key?'not run yet':'this one has no simulated sample')),
-      make('p','','Real lab: not run yet'),
+      make('p','','Real lab: '+(item.run ? item.run.outcome+' on '+item.run.date : 'not run yet')),
       make('small','',explorer.titles[item.key]?'Select to open the rule':'Select to read more'))
     tip.dataset.state = state
     tip.hidden = false
@@ -97,7 +104,7 @@ const coverage = (() => {
       const changed = item.node.dataset.state && item.node.dataset.state!==state
       item.node.dataset.state = state
       item.node.style.setProperty('--share',total?hits/total*100+'%':'0%')
-      item.label.textContent = states[state]+(total>1?', '+hits+' of '+total:'')
+      item.label.textContent = (live.length && !item.gap ? 'Simulated: '+(total?states[state].toLowerCase():'not run') : states[state])+(total>1?', '+hits+' of '+total:'')
       item.node.classList.toggle('dim',filter!=='all'&&filter!==state)
       if (changed && !reduced.matches) item.node.animate([{transform:'scale(1)'},{transform:'scale(1.07)'},{transform:'scale(1)'}],{duration:520,easing:'ease-out'})
     }

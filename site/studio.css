@@ -316,6 +316,9 @@ button.heat:hover{background:#cfdbdb}
 .heat[data-state=gap]{background:repeating-linear-gradient(45deg,#c4d0d1 0 1px,transparent 1px 8px);border-style:dashed;cursor:default}
 .heat.dim{opacity:.22}
 .heat-state{font-size:14px}
+.heatmap.with-lab .heat{height:auto;min-height:150px;gap:10px}
+.heatmap.with-lab .heat b{margin-bottom:auto}
+.heat-lab{align-self:flex-start;padding:3px 8px;border-radius:6px;background:#07141e;color:#edf9f6;font-size:14px}
 .heat-tip{position:fixed;z-index:35;width:min(330px,calc(100vw - 20px));padding:16px 18px;border-radius:14px;background:#07141e;color:#edf9f6;font-size:15px;pointer-events:none;box-shadow:0 16px 40px -12px #000a;border-top:4px solid #8ba3ad}
 .heat-tip[data-state=detected]{border-color:var(--mint)}
 .heat-tip[data-state=missed],.heat-tip[data-state=mixed]{border-color:var(--amber)}

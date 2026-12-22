@@ -9,6 +9,11 @@ const explorer = (() => {
   const titles = {scan:'Port scan',login:'Failed logins',ping:'Ping sweep',dns:'DNS indicator',telnet:'Telnet',smb:'SMB',ip:'Test IP'}
   const origin = {scan:1,login:2,ping:0,dns:4,telnet:4,smb:1,ip:2}
   const coverageText = [...document.querySelectorAll('#coverage tbody tr')].map(row=>[...row.cells].map(cell=>cell.textContent))
+  // The Status column in docs/attack-coverage.md is the only source for real lab results.
+  function labResult(status) {
+    const [,date,outcome] = status.trim().match(/^Lab run (\d{4}-\d{2}-\d{2}): (caught|missed)$/)||[]
+    return date ? {date,outcome} : null
+  }
   const rawRules = downloads['local.rules'].split('\n').filter(line=>line.startsWith('alert '))
   // The saved search sits between decorative header and footer blocks.
   const search = downloads['failed-login-detection.spl'].split(/^\|=+$/m)[2].trim()
@@ -95,8 +100,9 @@ const explorer = (() => {
     const card = cards[source.indexOf(key)]
     const [trigger,check,next] = [...card.querySelectorAll(':scope>p')].map(p=>p.textContent.split(' · ').slice(1).join(' · '))
     name.textContent = lab[key].name
-    id.textContent = lab[key].id+' · written, not yet run live'
     const row = coverageText.find(cells=>cells[1].includes(lab[key].name))
+    const live = labResult(row[2])
+    id.textContent = lab[key].id+(live ? ' · '+live.outcome+' in the real lab run on '+live.date : ' · written, not yet run live')
     const technique = row[0].match(/^(T[\d.]+) (.+)/)
     const mapping = technique ? fact('MITRE ATT&CK',technique[1]+' '+technique[2]) :
       fact('MITRE ATT&CK','Not mapped to a technique. I use this as a '+row[0].split(' · ')[1].replace(/^test (.+)/,'test $1 check')+'.')
@@ -406,7 +412,7 @@ const explorer = (() => {
 
   choose('scan')
   return {
-    titles, order, coverageText, evaluate,
+    titles, order, coverageText, labResult, evaluate,
     simulate(key) {
       choose(key)
       travel(shell)

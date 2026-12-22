@@ -1,6 +1,6 @@
 # ATT&CK coverage
 
-Written means I have no run evidence yet. Discovery and brute force are possible explanations. Alert 2 is a design in the alert configuration.
+Written means I have no run evidence yet. After a real lab run, the status is `Lab run YYYY-MM-DD: caught` or `missed`. Simulated results never go in this table. Discovery and brute force are possible explanations. Alert 2 is a design in the alert configuration.
 
 | Technique | Detection | Status |
 | --- | --- | --- |
