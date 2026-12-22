@@ -278,13 +278,17 @@ for (const [name, source] of Object.entries(downloads)) {
 }
 
 
-// Synthetic signal landscape. Motion begins with a pointer or the scan control.
+// Synthetic signal landscape. The surface rolls on its own, lifts under the pointer and ripples when touched.
 function buildTerrain() {
   const canvas = el('terrain')
   const ctx = canvas.getContext('2d')
   const mint = '#79f7de'
   const peaks = [[.26,.40,146],[.58,.29,184],[.79,.46,130]]
-  let frame, phase = .5, yaw = 0, startTime, playing = false
+  const rows = 68, columns = 120
+  let phase = .5, yaw = 0, sweepStart, playing = false
+  let paused = false, visible = true, frame, time = 0, last = 0
+  const pointer = {x:.5,z:.5,goalX:.5,goalZ:.5,strength:0,goal:0,turn:0}
+  let ripples = [], lastRipple = 0
   const bump = (x,z,a,b,w) => Math.exp(-((x-a)**2+(z-b)**2)/w)
   const options = [
     ['Ping sweep','ping','I count echo requests from one source.'],
@@ -323,16 +327,37 @@ function buildTerrain() {
     }
     samples.find(b=>b.dataset.kind===options[selected][1]).click()
   }
-  function project(x,z) {
-    const u = x + yaw*(z-.5)
-    let height = 7*Math.sin(21*x+z*7)*Math.cos(z*12)+4*Math.sin(z*29-x*9)
+  // The mountains never change shape, so their heights are calculated once.
+  function ground(x,z) {
+    let height = 7*Math.sin(21*x+z*7)*Math.cos(z*12)+4*Math.sin(z*29-x*9), rise = 0
     for (const [a,b,h] of peaks) {
       const r = bump(x,z,a,b,.013)
+      rise = Math.max(rise,r)
       height += h*(.66*r+.34*r**7)*(1+.12*Math.sin(50*x+12*z)+.06*Math.cos(80*z))
     }
     height += 32*bump(x,z,.45,.62,.05)+18*bump(x,z,.84,.22,.024)
-    height += (playing?28:6)*Math.exp(-(((x-phase)*16)**2))
-    return [300+(u-.5)*(585+240*z),(innerWidth<760?195:222)+228*z-height*.88 + 6*Math.sin(46*x+z*14)*Math.sin(12*z)+3*Math.sin(89*x+z*32), height]
+    // Peaks ride the swell less than open ground, so their buttons stay easy to select.
+    return {x,z,height,calm:1-.85*rise,
+      offset:6*Math.sin(46*x+z*14)*Math.sin(12*z)+3*Math.sin(89*x+z*32)}
+  }
+  const grid = Array.from({length:rows+1},(_,j)=>Array.from({length:columns+1},(_,i)=>ground(i/columns,j/rows)))
+  const summits = peaks.map(([a,b])=>ground(a,b))
+  const horizon = () => innerWidth<760?195:222
+  function wave(x,z) {
+    let height = 18*Math.sin(x*9.5-time*1.35+z*4)+11*Math.sin(z*15-time*1.8+x*5)+4*Math.sin((x+z)*23+time*1.1)
+    if (pointer.strength>.01) height += 34*pointer.strength*bump(x,z,pointer.x,pointer.z,.012)
+    for (const {x:a,z:b,at,power} of ripples) {
+      const age = time-at, distance = Math.hypot(x-a,(z-b)*.7)
+      const front = distance-age*.34
+      if (Math.abs(front)<.16) height += power*Math.exp(-age*1.15)*Math.exp(-((front/.06)**2))*Math.cos(front*52)
+    }
+    return height
+  }
+  function project({x,z,height,calm,offset}) {
+    const u = x + yaw*(z-.5)
+    height += wave(x,z)*calm
+    height += (playing?28:0)*Math.exp(-(((x-phase)*16)**2))
+    return [300+(u-.5)*(585+240*z),horizon()+228*z-height*.88+offset]
   }
   function line(points,color,width=1) {
     ctx.beginPath()
@@ -340,6 +365,11 @@ function buildTerrain() {
     ctx.strokeStyle=color
     ctx.lineWidth=width
     ctx.stroke()
+  }
+  // The drawing stretches to fill the screen. Markers are corrected so they stay round.
+  function dot(x,y,r) {
+    const stretch=(canvas.width/600)/(canvas.height/520)
+    ctx.ellipse(x,y,r/Math.max(1,stretch),r*Math.min(1,stretch),0,0,2*Math.PI)
   }
   function draw() {
     const w = canvas.width
@@ -356,16 +386,23 @@ function buildTerrain() {
     grad.addColorStop(.82,'#208795')
     grad.addColorStop(1,'#0d3449')
     let back
-    for (let j=0;j<=68;j++) {
-      const row = Array.from({length:121},(_,i)=>project(i/120,j/68))
+    for (let j=0;j<=rows;j++) {
+      const row = grid[j].map(project)
       ctx.beginPath()
       for(const [x,y] of row) ctx.lineTo(x,y)
       ctx.lineTo(760,530)
       ctx.lineTo(-160,530)
       ctx.fillStyle='#071624'
       ctx.fill()
-      if (back) for(let k=0;k<=120;k+=2) {
-        if(row[k][1]>back[k][1]) line([back[k],row[k]],'#51dece5e',.72)
+      if (back) {
+        ctx.beginPath()
+        for(let k=0;k<=columns;k+=2) if(row[k][1]>back[k][1]) {
+          ctx.moveTo(...back[k])
+          ctx.lineTo(...row[k])
+        }
+        ctx.strokeStyle='#51dece5e'
+        ctx.lineWidth=.72
+        ctx.stroke()
       }
       line(row,grad,j%4===0?.85:.45)
       back=row
@@ -379,19 +416,19 @@ function buildTerrain() {
       ctx.fillRect(x-80,50,80,390)
       line([[x,55],[x,440 ]],mint,1.6)
     }
-    peaks.forEach(([a,b],i)=>{
-      const [x,y] = project(a,b)
-      const strength=Math.exp(-(((a-phase)*9)**2))
+    summits.forEach((summit,i)=>{
+      const [x,y] = project(summit)
+      const strength=playing?Math.exp(-(((summit.x-phase)*9)**2)):i===selected?.6+.4*Math.sin(time*2.4):0
       ctx.shadowColor=mint
       ctx.shadowBlur=15
       ctx.fillStyle=mint
       ctx.beginPath()
-      ctx.arc(x,y,5+strength*2,0,2*Math.PI)
+      dot(x,y,5+strength*2)
       ctx.fill()
       ctx.shadowBlur=0
       ctx.strokeStyle='#cafff8'
       ctx.beginPath()
-      ctx.arc(x,y,12+strength*12,0,2*Math.PI)
+      dot(x,y,12+strength*12)
       ctx.stroke()
       
       ctx.font='bold 15px monospace'
@@ -401,46 +438,125 @@ function buildTerrain() {
     })
   }
   const button=el('sweep')
+  const story=canvas.closest('header')
+  const chart=canvas.closest('.scope')
+  let quality=Math.min(2,devicePixelRatio), slow=0
+  function size(){
+    canvas.width=Math.min(2100,Math.round(canvas.clientWidth*quality))
+    canvas.height=Math.round(canvas.width*canvas.clientHeight/Math.max(1,canvas.clientWidth))
+  }
   function tick(t) {
-    phase=Math.min(1,(t-startTime)/3400)
-    yaw=.13*Math.sin(phase*2*Math.PI)
-    if(phase>=1) {
-      playing=false
-      button.textContent='↻ Sweep'
-      el('signal').textContent='Complete'
-    } else frame=requestAnimationFrame(tick)
-    draw()
+    frame=null
+    if(!moving()) return
+    const step=Math.min(.05,(t-last)/1000)
+    // If a device cannot keep up, draw fewer pixels before dropping frames.
+    slow=t-last>34&&t-last<400 ? slow+1 : Math.max(0,slow-.5)
+    if(slow>24&&quality>.75) {
+      quality=Math.max(.75,quality*.75)
+      slow=0
+      size()
+    }
+    last=t
+    if(!paused) time+=step
+    const follow=1-Math.exp(-step*7)
+    pointer.x+=(pointer.goalX-pointer.x)*follow
+    pointer.z+=(pointer.goalZ-pointer.z)*follow
+    pointer.strength+=(pointer.goal-pointer.strength)*follow
+    ripples=ripples.filter(r=>time-r.at<3.2)
+    if(playing) {
+      phase=Math.min(1,(t-sweepStart)/3400)
+      yaw=.13*Math.sin(phase*2*Math.PI)
+      if(phase>=1) {
+        playing=false
+        button.textContent='↻ Sweep'
+        el('signal').textContent='Complete'
+      }
+    } else yaw+=(pointer.turn-yaw)*follow*.6
+    if(chart.style.opacity!=='0') draw()
+    start()
+  }
+  const moving=()=>visible&&!reduced.matches&&(!paused||playing)
+  function start(){
+    if(!frame&&moving()) frame=requestAnimationFrame(tick)
   }
   button.onclick=()=>{
-    cancelAnimationFrame(frame)
     playing=!playing&&!reduced.matches
     button.textContent=playing?'■ Stop':'↻ Sweep'
     el('signal').textContent=playing?'Scanning':reduced.matches?'Complete':'Stopped'
-    if (playing) {
-      startTime=performance.now()
-      frame=requestAnimationFrame(tick)
-    } else if(reduced.matches) {
-      phase=1
-      draw()
+    sweepStart=performance.now()
+    start()
+  }
+  const pause=document.createElement('button')
+  pause.type='button'
+  pause.id='waves'
+  pause.textContent='Pause'
+  pause.setAttribute('aria-label','Pause waves')
+  pause.hidden=reduced.matches
+  chart.querySelector('.scopeTop').append(pause)
+  pause.onclick=()=>{
+    paused=!paused
+    pause.textContent=paused?'Play':'Pause'
+    pause.setAttribute('aria-label',paused?'Play waves':'Pause waves')
+    start()
+  }
+  // Turn a screen position into a place on the surface.
+  function locate(e){
+    const box=canvas.getBoundingClientRect()
+    const z=Math.min(1,Math.max(.05,((e.clientY-box.top)/box.height*520-horizon()+26)/228))
+    const x=((e.clientX-box.left)/box.width*600-300)/(585+240*z)+.5-yaw*(z-.5)
+    return [x,z]
+  }
+  function ripple(x,z,power){
+    ripples.push({x,z,at:time,power})
+    if(ripples.length>7) ripples.shift()
+  }
+  // Listen on the whole opening, because the headline and details sit above the canvas.
+  story.addEventListener('pointermove',e=>{
+    const [x,z]=locate(e)
+    if(Math.hypot(x-pointer.goalX,z-pointer.goalZ)>.05&&time-lastRipple>.22) {
+      ripple(x,z,9)
+      lastRipple=time
     }
+    pointer.goalX=x
+    pointer.goalZ=z
+    pointer.goal=1
+    pointer.turn=(x-.5)*.26
+  },{passive:true})
+  story.addEventListener('pointerdown',e=>{
+    if(!e.target.closest('a,button')) ripple(...locate(e),40)
+  },{passive:true})
+  const leave=()=>{
+    pointer.goal=0
+    pointer.turn=0
   }
-  canvas.onpointermove=e=>{
-    if(playing||reduced.matches) return
-    phase=e.offsetX/canvas.clientWidth
-    yaw=(phase-.5)*.32
-    cancelAnimationFrame(frame)
-    frame=requestAnimationFrame(draw)
-  }
+  story.addEventListener('pointerleave',leave)
+  story.addEventListener('pointercancel',leave)
+  story.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')leave()})
   canvas.onclick=e=>{
-    const p=e.offsetX/canvas.clientWidth
-    const i=peaks.map(([x,z])=>Math.abs((300+(x+yaw*(z-.5)-.5)*(585+240*z))/600-p))
-    selectPeak(i.indexOf(Math.min(...i)))
+    const box=canvas.getBoundingClientRect()
+    const near=summits.map(summit=>{
+      const [x,y]=project(summit)
+      return Math.hypot(x/600*box.width-e.offsetX,y/520*box.height-e.offsetY)
+    })
+    const closest=Math.min(...near)
+    if(closest<130) selectPeak(near.indexOf(closest))
+    if(!moving()) draw()
   }
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting
+    start()
+  }).observe(story)
+  reduced.addEventListener('change',()=>{
+    pause.hidden=reduced.matches
+    start()
+    draw()
+  })
   new ResizeObserver(()=>{
-    canvas.width=Math.min(2100,Math.round(canvas.clientWidth*devicePixelRatio))
-    canvas.height=Math.round(canvas.clientHeight*devicePixelRatio)
+    if(!canvas.clientWidth) return
+    size()
     draw()
   }).observe(canvas)
+  start()
 }
 buildTerrain()
 
