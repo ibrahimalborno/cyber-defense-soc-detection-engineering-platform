@@ -55,7 +55,7 @@ const coverage = (() => {
     const label = make('span','heat-state')
     node.append(make('b','',title),label)
     // Real results get their own label and never change the simulated color or count.
-    if (live.length && !gap) node.append(make('span','heat-lab','Real lab: '+(run?run.outcome:'not run')))
+    if (live.length && !gap) node.append(make('span','heat-lab','Real lab: '+(run?run.outcome:'not tested yet')))
     const item = {node,label,key,detail,title,gap,run}
     const show = () => hint(item)
     node.onpointerenter = node.onfocus = show
@@ -85,8 +85,8 @@ const coverage = (() => {
     const state = stateOf(item)
     tip.replaceChildren(make('b','',item.title),make('p','',item.detail))
     if (!item.gap) tip.append(
-      make('p','','Simulation: '+(total ? hits+' of '+total+' samples detected' : item.key?'not run yet':'this one has no simulated sample')),
-      make('p','','Real lab: '+(item.run ? item.run.outcome+' on '+item.run.date : 'not run yet')),
+      make('p','','Simulation: '+(total ? hits+' of '+total+' samples detected' : item.key?'not started in this visit':'this one has no simulated sample')),
+      make('p','','Real lab: '+(item.run ? item.run.outcome+' on '+item.run.date : 'not tested yet')),
       make('small','',explorer.titles[item.key]?'Select to open the rule':'Select to read more'))
     tip.dataset.state = state
     tip.hidden = false
@@ -104,7 +104,9 @@ const coverage = (() => {
       const changed = item.node.dataset.state && item.node.dataset.state!==state
       item.node.dataset.state = state
       item.node.style.setProperty('--share',total?hits/total*100+'%':'0%')
-      item.label.textContent = (live.length && !item.gap ? 'Simulated: '+(total?states[state].toLowerCase():'not run') : states[state])+(total>1?', '+hits+' of '+total:'')
+      // Beside a real result, stay quiet about the simulation until the visitor runs one.
+      const quiet = live.length && !item.gap && !total
+      item.label.textContent = quiet ? '' : (live.length && !item.gap ? 'Simulated: '+states[state].toLowerCase() : states[state])+(total>1?', '+hits+' of '+total:'')
       item.node.classList.toggle('dim',filter!=='all'&&filter!==state)
       if (changed && !reduced.matches) item.node.animate([{transform:'scale(1)'},{transform:'scale(1.07)'},{transform:'scale(1)'}],{duration:520,easing:'ease-out'})
     }
