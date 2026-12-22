@@ -29,7 +29,12 @@ doesn't ship: unexplained detection content is unmaintainable.
   documented test machine), vulnerability scans I schedule myself.
   A scan-shaped hit from an *unexpected* source or segment is the real
   signal.
-- **Tuning history:** [TODO]
+- **Tuning history:** rev 2, 2026-12-22, in `tuned.rules`. One alert per
+  target per 60 seconds instead of one for every SYN past the 30th. The
+  trigger point is unchanged. Replaying synthetic packets offline through
+  Suricata 7.0.3, a 1,000-port scan gave 970 alerts with rev 1 and 1 with
+  rev 2. Not tested on live lab traffic. `local.rules` keeps rev 1. Load
+  both files to use rev 2.
 
 ## SID 1000003: Outbound to LAB TEST indicator
 

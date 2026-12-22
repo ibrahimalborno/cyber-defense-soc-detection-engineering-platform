@@ -1,0 +1,8 @@
+# Tuned replacement for SID 1000002 in local.rules, which stays unchanged.
+# Load both files. Suricata keeps the higher revision of a repeated SID.
+# To go back to the original, stop loading this file.
+#
+# The original raises an alert for every SYN after the 30th in 60 seconds.
+# This one raises a single alert per target per 60 seconds, starting at the
+# 31st SYN, so the trigger point is the same.
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"LAB IDS Possible Port Scan - Many SYN to Single Host"; flags:S; threshold:type both, track by_dst, count 31, seconds 60; classtype:attempted-recon; sid:1000002; rev:2;)
