@@ -1,0 +1,7 @@
+# Offline Splunk comparison only. I count distinct ports per pair to separate repeated requests from broader activity. I keep SID 1000002 unchanged.
+index=PLACEHOLDER_INDEX sourcetype=PLACEHOLDER_SOURCETYPE src_zone=external dest_zone=home protocol=tcp flags=S
+| bin _time span=5m
+| stats count AS packets dc(dest_port) AS distinct_ports BY _time src dest
+| sort 0 - distinct_ports
+
+| where distinct_ports >= 20

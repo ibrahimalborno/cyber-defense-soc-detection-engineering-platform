@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOC dashboard</title>
+<style>body{margin:0;background:#e1e9e6;color:#0b1a23}main{width:min(88%,1240px);margin:7vh auto}</style>
+<style id="dashboard-css">.soc-board{font:18px/1.5 Arial,sans-serif;color:#0b1a23}
+.soc-board *{box-sizing:border-box}
+.soc-board small,.soc-board dt,.soc-board th{font:14px/1.5 Consolas,monospace;letter-spacing:.05em;text-transform:uppercase;color:#006250}
+.soc-board h2{margin:6px 0 16px;font:bold clamp(38px,4.2vw,64px)/1.06 Arial,sans-serif;letter-spacing:-.065em}
+.soc-board p{margin:6px 0;max-width:780px}
+.soc-board .soc-console{margin-top:28px;padding:clamp(16px,3vw,40px);border-radius:24px;background:#071721;color:#faf8f5}
+.soc-board dl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0}
+.soc-board dl div{border:1px solid #34515b;background:#102631;border-radius:14px;padding:clamp(12px,2vw,24px)}
+.soc-board dt,.soc-board .soc-console small{color:#84edd5}
+.soc-board dd{font:bold clamp(32px,3.5vw,52px)/1.1 Consolas,monospace;margin:10px 0 0;overflow-wrap:anywhere}
+.soc-board h3{font:bold 23px/1.25 Arial,sans-serif;letter-spacing:-.035em;margin:32px 0 15px}
+.soc-board .soc-scroll,.soc-board ol{max-height:390px;overflow:auto}
+.soc-board table{width:100%;border-collapse:collapse;text-align:left}
+.soc-board table :is(td,th){background:transparent;border-bottom:1px solid #304954;color:#faf8f5;font:16px/1.5 Arial,sans-serif;padding:14px 12px;vertical-align:top;overflow-wrap:anywhere}
+.soc-board table th{color:#b4bbac;font:14px/1.5 Consolas,monospace;position:sticky;top:0;background:#102631;white-space:nowrap}
+.soc-board td small{display:block;margin-top:4px}
+.soc-board table td[colspan]{text-align:center;padding:32px 8px;color:#c0c5ba}
+.soc-board ol{padding:0 0 0 10px;list-style:none;margin:0;color:#c0c5ba;font-size:16px}
+.soc-board li{position:relative;display:flex;gap:18px;border-left:1px solid #505648;padding:10px 22px;overflow-wrap:anywhere}
+.soc-board li:before{content:"";position:absolute;left:-5px;top:17px;border:1px solid #79efd4;width:8px;height:8px;border-radius:50%;background:#071721}
+.soc-board time{font:15px/1.6 Consolas,monospace;color:#84edd5;white-space:nowrap}
+@media(max-width:920px){
+.soc-board dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+.soc-board table,.soc-board tbody,.soc-board tr,.soc-board table td{display:block;width:100%}
+.soc-board table thead{display:none}
+.soc-board table td{padding:6px 0;border:none}
+.soc-board td[data-label]:before{content:attr(data-label);display:block;color:#adb4a7;font:14px/1.5 Consolas,monospace;margin:0}
+.soc-board tr{border-block:1px solid #304954}
+.soc-board li{display:block}
+.soc-board time{display:block}
+}
+
+
+.desk-tools,.case-sheet label{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:20px 0}
+.desk-tools label,.case-sheet label{display:grid;gap:6px;flex:1;min-width:0;font:14px monospace}
+.soc-board :is(input,select,textarea,button),.exercise :is(button,textarea),.matrix button{font:inherit;padding:10px 14px;border:1px solid #888;border-radius:18px;max-width:100%;min-width:0;color:#0b1a23;background:#e1e9e6}
+.soc-board button,.matrix button{cursor:pointer}
+.soc-board button:hover,.matrix button:hover,.matrix button[aria-pressed=true]{background:#81f5d6;color:#0b1a23}
+.soc-board td button{display:block;font-size:14px;margin-top:6px;padding:5px 10px}
+.soc-board button[data-level=High]{background:#ffbf9c}
+.soc-board button[data-level=Medium]{background:#fce592}
+.soc-board [hidden]{display:none!important}
+.soc-board .soc-rows tr{cursor:pointer}
+.soc-board .soc-rows tr:hover{background:#bc4a5226}
+.soc-board.day .soc-console,.soc-board.day dl div,.soc-board.day table th{background:#d1e0df;color:#0b1a23}
+.soc-board.day :is(td,dt,time,li,.soc-console small){color:#006250}
+.case-sheet{margin:0 0 0 auto;width:min(490px,100%);height:100%;max-height:100%;border:0;background:#e1e9e6;color:#0b1a23;padding:30px;box-sizing:border-box}
+.case-sheet::backdrop{background:#0b1a2377}
+.case-sheet pre{white-space:pre-wrap;background:#0b1a23;color:#84edd5;padding:16px;overflow-wrap:anywhere}
+.case-sheet label{width:100%}
+@media(max-width:660px){.desk-tools label{flex-basis:100%}}
+</style></head><body><main><div class="soc-board">
+<small>Live run / Awaiting evidence</small>
+<h2>SOC dashboard</h2>
+<p>This dashboard is generated from the live run's alert logs. It populates after the run.</p>
+<div class="soc-console">
+<dl><div><dt>Tests run</dt><dd>—</dd></div><div><dt>Alerts fired</dt><dd>—</dd></div><div><dt>Caught</dt><dd>—</dd></div><div><dt>Missed</dt><dd>—</dd></div></dl>
+<h3>Alert table</h3>
+<div class="soc-scroll"><table aria-label="Live run alerts and search results">
+<thead><tr><th scope="col">Time · UTC</th><th scope="col">Rule name</th><th scope="col">SID</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">Verdict</th></tr></thead><tbody class="soc-rows"><tr><td colspan="6">No alert records imported.</td></tr></tbody></table></div>
+<h3>Run timeline <small>UTC</small></h3>
+<ol><li>Waiting for timestamped records.</li></ol>
+</div></div><script>// Read only the rendered run rows. Never import browser exercises here.
+(() => {
+  const board = document.querySelector('.soc-board')
+  const table = board.querySelector('table')
+  const timeline = [...board.querySelectorAll('ol li')]
+  const rows = [...table.tBodies[0].rows].filter(row => row.cells.length === 6)
+  const tools = document.createElement('div')
+  tools.className = 'desk-tools'
+  tools.innerHTML = `<label>Find records<input type="search" placeholder="Rule, SID, host or time"></label>
+    <label>Severity<select><option>All</option><option>High</option><option>Medium</option><option>Low</option><option>Unknown</option></select></label>
+    <label>Case state<select><option>All</option><option>Open</option><option>Investigating</option><option>Closed</option></select></label>
+    <button type="button">Light console</button>`
+  board.querySelector('dl').after(tools)
+  const mode = tools.querySelector('button')
+  mode.onclick = () => {
+    const light = board.classList.toggle('day')
+    mode.textContent = light ? 'Dark console' : 'Light console'
+  }
+  const status = document.createElement('p')
+  status.setAttribute('role','status')
+  tools.after(status)
+  const [search, severity, state] = tools.querySelectorAll('input,select')
+  const dialog = document.createElement('dialog')
+  dialog.className = 'case-sheet'
+  dialog.innerHTML = `<form method="dialog"><button>Close ×</button></form><h3>Investigation</h3><pre></pre>
+  <label>Case state<select><option>Open</option><option>Investigating</option><option>Closed</option></select></label>
+  <label>Assessment<select><option>Unreviewed</option><option>True positive</option><option>False positive</option><option>Expected activity</option></select></label>
+  <label>Analyst notes<textarea rows="5"></textarea></label>
+  <p>Notes stay in this tab. I review and redact the report before sharing.</p>
+  <button type="button" class="export">Download report ↓</button>`
+  board.append(dialog)
+  const fields = dialog.querySelectorAll('select,textarea')
+  const cases = rows.map((row,i) => {
+    const text = [...row.cells].map(cell=>cell.textContent.trim()).join(' · ')
+    const item = {row,text,level:row.dataset.level||'Unknown',values:['Open','Unreviewed','']}
+    const open = () => {
+      dialog.querySelector('pre').textContent = text+'\nSeverity · '+item.level
+      fields.forEach((field,n)=>{
+        field.value=item.values[n]
+        field.oninput=()=>{item.values[n]=field.value; filter()}
+      })
+      dialog.querySelector('.export').onclick=()=>{
+        const a=document.createElement('a')
+        a.href=URL.createObjectURL(new Blob(['SOC review\n'+text+'\nSeverity: '+item.level+'\n'+item.values.join('\n')],{type:'text/plain'}))
+        a.download='incident-'+(i+1)+'.txt'
+        a.click()
+        setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+      }
+      dialog.showModal()
+    }
+    const trigger = document.createElement('button')
+    trigger.textContent = item.level+' · Review ↗'
+    trigger.dataset.level = item.level
+    trigger.onclick = open
+    row.cells[1].append(trigger)
+    row.onclick = e => {if(e.target!==trigger) open()}
+    const point=timeline[i]
+    const jump=document.createElement('button')
+    jump.textContent=point.lastChild.textContent
+    jump.onclick=open
+    point.lastChild.replaceWith(jump)
+    return item
+  })
+  function filter(){
+    let count=0
+    cases.forEach(({row,text,level,values},i)=>{
+      const visible = (severity.value==='All'||level===severity.value) &&
+        (state.value==='All'||state.value===values[0]) &&
+        (text+' '+values.join(' ')).toLowerCase().includes(search.value.trim().toLowerCase())
+      row.hidden=timeline[i].hidden=!visible
+      if(visible) count++
+    })
+    status.textContent=cases.length ? count+' of '+cases.length+' records · '+cases.filter(x=>x.values[1]==='False positive').length+' marked false positive in this tab' : ''
+  }
+  for(const field of [search,severity,state]) field.oninput=filter
+  filter()
+})()
+</script></main></body></html>

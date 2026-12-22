@@ -1,0 +1,10 @@
+title: "LAB IDS Telnet Connection Attempt (cleartext protocol)"
+id: "946af282-4437-4240-93fa-0b2a4f09d421"
+status: "test"
+description: "A lab host sends a TCP SYN to another lab address on port 23."
+references: ["https://attack.mitre.org/techniques/T1021/"]
+author: "Ibrahim Alborno"
+falsepositives: ["Legacy administration"]
+level: "medium"
+logsource: {"category": "firewall"}
+detection: {"selection": {"protocol": "tcp", "flags": "S", "src_zone": "home", "dest_zone": "home", "dest_port": 23}, "condition": "selection"}

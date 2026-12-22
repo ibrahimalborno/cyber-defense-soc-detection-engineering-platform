@@ -20,24 +20,19 @@ lifecycle used in this lab:
 
 ## Detection catalog
 
-MITRE ATT&CK IDs are listed **only where the detection's observable
-genuinely matches the technique**. Mappings are a reading aid, not a claim
-that the full technique was simulated.
+| Technique | Detection | Status |
+| --- | --- | --- |
+| T1018 Remote System Discovery | LAB IDS ICMP Sweep - Many Echo Requests from Single Source · SID 1000001 · icmp-sweep.yml | Written |
+| T1046 Network Service Discovery | LAB IDS Possible Port Scan - Many SYN to Single Host · SID 1000002 · port-scan.yml | Written |
+| Unmapped · test IP | LAB IDS Outbound Connection to LAB TEST Indicator (documentation IP) · SID 1000003 · test-ip.yml | Written |
+| Unmapped · test domain | LAB IDS DNS Query for LAB TEST Domain · SID 1000004 · test-dns.yml | Written |
+| Unmapped · policy check | LAB IDS Telnet Connection Attempt (cleartext protocol) · SID 1000005 · telnet.yml | Written |
+| Unmapped · exposure check | LAB IDS Inbound SMB Connection Attempt from External · SID 1000006 · inbound-smb.yml | Written |
+| T1110 Brute Force | Failed Login Detection · failed-login-detection.spl · failed-logins.yml | Written |
+| T1110 Brute Force | Successful logon after failure burst · Alert 2 (configuration only) | Written |
+| Unmapped · timing only | Beaconing · beaconing_search.spl | Written |
 
-| Detection | Type | Data source | Logic (summary) | ATT&CK | Severity (suggested) |
-| --------- | ---- | ----------- | --------------- | ------ | -------------------- |
-| Multiple failed logins from one source | Splunk search/alert | Authentication logs (Windows Security / Linux auth) | ≥ [threshold] failed logons for one user/source in a short window | T1110: Brute Force | Medium |
-| Successful login after many failures | Splunk search/alert | Authentication logs | Success event following a burst of failures for the same account/source | T1110: Brute Force | High |
-| Authentication activity monitoring (reporting search) | Splunk search | Authentication logs | Volume of successes/failures by user, host, source: analyst review, not an alert by itself | - (supporting search; no direct mapping claimed) | Informational |
-| Network activity review (reporting search) | Splunk search | Firewall / network logs | Top talkers, new destinations, denied-connection spikes | - (supporting search; no direct mapping claimed) | Informational |
-| ICMP sweep / ping sweep pattern | Suricata rule (SID 1000001) | Network traffic (Suricata) | Many ICMP echo requests from one source in a short window | T1018: Remote System Discovery *(partial: network discovery behavior)* | Low |
-| Port-scan pattern (many ports, one target) | Suricata rule (SID 1000002) | Network traffic (Suricata) | Threshold of connection attempts to many ports on one host | T1046: Network Service Discovery | Medium |
-| Connection to a known-bad / test IOC domain or IP | Suricata rule (SID 1000003) | DNS / connection logs + Suricata | Match against a *lab test* indicator list | T1071: Application Layer Protocol *(only if the traffic is actually C2-like; otherwise treat as a lab mechanics test)* | Medium |
-
-> Thresholds are written as `[threshold]` because the right number depends
-> on your lab's baseline. [TODO: record the thresholds you actually chose
-> and why.] Publishing someone else's threshold as your tuning is exactly
-> the kind of thing this repo avoids.
+I use the two reporting searches for context. [Rule notes and next steps](session.md) cover the seven base cases.
 
 ## Tuning notes
 

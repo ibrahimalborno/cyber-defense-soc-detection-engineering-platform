@@ -1,0 +1,10 @@
+title: "LAB IDS DNS Query for LAB TEST Domain"
+id: "a49c9a30-54e6-4a74-9d95-215cc54e0b23"
+status: "test"
+description: "A DNS query from my lab contains lab-test-indicator.example, ignoring case."
+references: ["https://attack.mitre.org/techniques/T1071/004/"]
+author: "Ibrahim Alborno"
+falsepositives: ["Resolver tests"]
+level: "medium"
+logsource: {"category": "dns"}
+detection: {"selection": {"src_zone": "home", "query|contains": "lab-test-indicator.example"}, "condition": "selection"}

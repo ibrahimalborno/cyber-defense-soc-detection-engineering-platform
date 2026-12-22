@@ -75,3 +75,11 @@ which is which. Note the ATT&CK mapping only if the evidence supports it.]
 - Sanitized screenshots: `screenshots/[TODO]`
 - Related alert config: [TODO]
 - Related findings record: [TODO]
+
+## Campaign exercise only
+
+I label this report as simulated and keep it separate from live evidence.
+
+- Stage and decision (Detected / Missed / Stopped) [FILL FROM SIMULATION]
+- Time from start to first detection [FILL FROM SIMULATION]
+- Host isolation and exfiltration outcome [FILL FROM SIMULATION]

@@ -1,0 +1,23 @@
+title: "LAB IDS Possible Port Scan - Many SYN to Single Host Events"
+id: "cf0b7c18-7b6b-4388-a84d-44d36f53f8f3"
+status: "test"
+description: "I select individual events for the count rule."
+references: ["https://attack.mitre.org/techniques/T1046/"]
+author: "Ibrahim Alborno"
+falsepositives: ["Software updates"]
+level: "medium"
+tags: ["attack.t1046"]
+name: "port_scan_events"
+logsource: {"category": "firewall"}
+detection: {"selection": {"protocol": "tcp", "flags": "S", "src_zone": "external", "dest_zone": "home"}, "condition": "selection"}
+---
+title: "LAB IDS Possible Port Scan - Many SYN to Single Host"
+id: "ab0336bb-7d44-4e9e-a419-8a5e5682488a"
+status: "test"
+description: "External TCP SYN packets to one lab host. The filter uses 30 packets in 60 seconds. It counts packets, not distinct ports."
+references: ["https://attack.mitre.org/techniques/T1046/"]
+author: "Ibrahim Alborno"
+falsepositives: ["Software updates"]
+level: "medium"
+tags: ["attack.t1046"]
+correlation: {"type": "event_count", "rules": ["port_scan_events"], "group-by": ["dest_ip"], "timespan": "60s", "condition": {"gt": 30}}
