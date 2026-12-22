@@ -93,7 +93,9 @@ intro,review,safety = notes.split("## Reproduction")[1].strip().split("\n\n")
 replica += f'<p>{intro}</p><p>{session.split("## 1. Configuration")[1].split("## 2.")[0].strip().replace(chr(96),"")}</p><p>{review}</p>'
 replica += '<details><summary>Download rules, searches and synthetic fixture</summary><div id="downloads"></div></details>'
 for n, ((title,action),command) in enumerate(zip(cases,commands),1):
-    replica += f'<details><summary>{n:02} / {title}</summary><p>{action}</p><pre>{escape(command)}</pre><p>Expected result · [FILL FROM RUN]</p></details>'
+    sid = re.search(r'signature_id"=(\d+)',command)
+    result = next(row[2] for row in rows if ("SID "+sid[1] if sid else "failed-logins.yml") in row[1])
+    replica += f'<details><summary>{n:02} / {title}</summary><p>{action}</p><pre>{escape(command)}</pre><p>Result · {result}</p></details>'
 replica += f'<p><strong>{safety}</strong></p></section>'
 page = re.sub(r'<section id="replicate">.*?</section>',lambda _:replica,page,flags=re.S)
 files = {path.split("/")[-1]:read(path) for path in assets}

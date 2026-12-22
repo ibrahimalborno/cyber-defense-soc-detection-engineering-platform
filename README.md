@@ -90,7 +90,7 @@ sources in this lab are listed in `docs/soc-architecture.md`.*
 
 ## Detection Engineering
 
-All entries below are **Written**. I have no live results yet.
+All seven detections below caught their test in [one lab run on 2026-12-22](docs/lab-runs/2026-12-22.md). Each test ran once in a closed lab on one PC, so this is not a general detection rate.
 
 | Detection | Source | Sigma |
 | --- | --- | --- |

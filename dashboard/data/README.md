@@ -7,4 +7,4 @@ I put sanitized files from one run here. I use UTF-8 and keep the headers in CSV
 - I include a unique `alert_id` per confirmed Splunk alert or set `is_alert` to true on one row per confirmed alert. Repeated IDs count once. An unmarked search result appears in the table but does not count as a confirmed alert.
 - Optionally, I put my reviewed test log in `tests.csv` with columns `test_id,outcome`. I use one unique ID per executed case and one of `caught`, `missed` or `pending`. I include cases with no alerts. Pending cases count toward tests run only.
 
-I leave out passwords, tokens and unrelated fields. I use consistent aliases for sensitive hosts. I keep these files local. Both generated HTML files contain the displayed values, so I review them before sharing.
+I leave out passwords, tokens and unrelated fields. I use consistent aliases for sensitive hosts. The files here now come from the [lab run on 2026-12-22](../../docs/lab-runs/2026-12-22.md) and hold lab addresses only. New files stay out of Git unless I add them on purpose. Both generated HTML files contain the displayed values, so I review them before sharing.

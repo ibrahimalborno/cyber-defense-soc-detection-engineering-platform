@@ -1,0 +1,8 @@
+test_id,outcome
+sweep,caught
+scan,caught
+ip,caught
+dns,caught
+telnet,caught
+smb,caught
+login,caught
