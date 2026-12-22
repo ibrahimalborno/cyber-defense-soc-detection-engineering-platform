@@ -42,6 +42,7 @@ function write(id, line) {
   box.scrollTop = box.scrollHeight
 }
 function buttons() {
+  if(document.querySelector('.pin[aria-pressed=true]')) el('tryPeak').textContent=active||busy?'View current simulation →':'Simulate '+document.querySelector('.pin[aria-pressed=true]').title.toLowerCase()+' →'
   advance.disabled = busy || stage === 5
   isolate.disabled = !active || stage < 2
   controls.forEach(input => input.disabled = busy)
@@ -242,10 +243,46 @@ for (const [name, source] of Object.entries(downloads)) {
 function buildTerrain() {
   const canvas = el('terrain')
   const ctx = canvas.getContext('2d')
-  const lime = '#ccff00'
+  const red = '#ff403c'
   const peaks = [[.28,.55,112],[.56,.32,190],[.76,.62,94]]
   let frame, phase = .5, yaw = 0, startTime, playing = false
   const bump = (x,z,a,b,w) => Math.exp(-((x-a)**2+(z-b)**2)/w)
+  const options = [
+    ['Ping sweep','ping','I count echo requests from one source.'],
+    ['Port scan','scan','I compare incoming SYN packets for one destination.'],
+    ['Beaconing','beacon','I compare the timing of repeated outbound connections.']
+  ]
+  let selected = 1
+  function selectPeak(index) {
+    selected=index
+    const [name,key,description]=options[index]
+    const rule=lab[key]
+    el('scenario').textContent=name+' · '+rule.id
+    el('scenarioText').textContent=description+' '+(key==='beacon'?
+      'At least '+rule.count+' intervals with relative spread ≤ '+rule.max+'.':
+      'More than '+rule.count+' in '+rule.seconds+' seconds.')
+    pins.forEach((pin,i)=>pin.setAttribute('aria-pressed',String(i===index)))
+    el('tryPeak').textContent=active||busy?'View current simulation →':'Simulate '+name.toLowerCase()+' →'
+  }
+  const pins=options.map(([name],i)=>{
+    const pin=document.createElement('button')
+    pin.className='pin'
+    pin.textContent='0'+(i+1)
+    pin.setAttribute('aria-label','Select '+name)
+    pin.title=name
+    pin.onclick=()=>selectPeak(i)
+    canvas.parentNode.append(pin)
+    return pin
+  })
+  selectPeak(selected)
+  el('tryPeak').onclick=()=>{
+    if(playing) button.click()
+    if(active||busy){
+      el('guide').scrollIntoView({block:'center'})
+      return
+    }
+    samples.find(b=>b.dataset.kind===options[selected][1]).click()
+  }
   function project(x,z) {
     const u = x + yaw*(z-.5)
     let height = 7*Math.sin(21*x+z*7)*Math.cos(z*12)+4*Math.sin(z*29-x*9)
@@ -269,15 +306,15 @@ function buildTerrain() {
     ctx.setTransform(w/600,0,0,w/600,0,0)
     ctx.clearRect(0,0,600,520)
     const glow = ctx.createRadialGradient(320,235,6,320,235,290)
-    glow.addColorStop(0,'#c8ff0026')
-    glow.addColorStop(1,'#c8ff0000')
+    glow.addColorStop(0,'#ff302c26')
+    glow.addColorStop(1,'#ff302c00')
     ctx.fillStyle=glow
     ctx.fillRect(0,0,600,520)
     const grad = ctx.createLinearGradient(0,100,0,472)
-    grad.addColorStop(0,'#eaff84')
-    grad.addColorStop(.45,lime)
-    grad.addColorStop(.82,'#779a13')
-    grad.addColorStop(1,'#243016')
+    grad.addColorStop(0,'#ffaaa0')
+    grad.addColorStop(.45,red)
+    grad.addColorStop(.82,'#c73236')
+    grad.addColorStop(1,'#511820')
     let back
     for (let j=0;j<=68;j++) {
       const row = Array.from({length:121},(_,i)=>project(i/120,j/68))
@@ -285,10 +322,10 @@ function buildTerrain() {
       for(const [x,y] of row) ctx.lineTo(x,y)
       ctx.lineTo(760,530)
       ctx.lineTo(-160,530)
-      ctx.fillStyle='#0d120d'
+      ctx.fillStyle='#150e10'
       ctx.fill()
       if (back) for(let k=0;k<=120;k+=2) {
-        if(row[k][1]>back[k][1]) line([back[k],row[k]],'#bafa005e',.72)
+        if(row[k][1]>back[k][1]) line([back[k],row[k]],'#ff48485e',.72)
       }
       line(row,grad,j%4===0?1.55:.88)
       back=row
@@ -296,30 +333,31 @@ function buildTerrain() {
     if(playing) {
       const x=phase*600
       const light=ctx.createLinearGradient(x-80,0,x+2,0)
-      light.addColorStop(0,'#ccff0000')
-      light.addColorStop(1,'#ccff0040')
+      light.addColorStop(0,'#ff403c00')
+      light.addColorStop(1,'#ff403c40')
       ctx.fillStyle=light
       ctx.fillRect(x-80,50,80,390)
-      line([[x,55],[x,440]],lime,1.6)
+      line([[x,55],[x,440]],red,1.6)
     }
     peaks.forEach(([a,b],i)=>{
       const [x,y] = project(a,b)
       const strength=Math.exp(-(((a-phase)*9)**2))
-      ctx.shadowColor=lime
+      ctx.shadowColor=red
       ctx.shadowBlur=15
-      ctx.fillStyle=lime
+      ctx.fillStyle=red
       ctx.beginPath()
       ctx.arc(x,y,5+strength*2,0,2*Math.PI)
       ctx.fill()
       ctx.shadowBlur=0
-      ctx.strokeStyle='#eaffb7'
+      ctx.strokeStyle='#ffc5bd'
       ctx.beginPath()
       ctx.arc(x,y,12+strength*12,0,2*Math.PI)
       ctx.stroke()
-      line([[x,y-12],[x,y-39],[x+16,y-55],[x+47,y-55]],'#e9ede0aa')
+      line([[x,y-12],[x,y-39],[x+16,y-55],[x+47,y-55]],'#f7e7e7aa')
       ctx.font='bold 15px monospace'
-      ctx.fillStyle='#faffec'
-      ctx.fillText('0'+(i+1),x+20,y-61)
+      ctx.fillStyle='#fff7f5'
+      pins[i].style.left=(x/6)+'%'
+      pins[i].style.top=(y/5.2)+'%'
     })
   }
   const button=el('sweep')
@@ -328,16 +366,16 @@ function buildTerrain() {
     yaw=.13*Math.sin(phase*2*Math.PI)
     if(phase>=1) {
       playing=false
-      button.textContent='↻ Replay scan'
-      el('signal').textContent='Sweep complete'
+      button.textContent='↻ Sweep'
+      el('signal').textContent='Complete'
     } else frame=requestAnimationFrame(tick)
     draw()
   }
   button.onclick=()=>{
     cancelAnimationFrame(frame)
     playing=!playing&&!reduced.matches
-    button.textContent=playing?'■ Stop scan':'↻ Replay scan'
-    el('signal').textContent=playing?'Scanning':reduced.matches?'Sweep complete':'Stopped'
+    button.textContent=playing?'■ Stop':'↻ Sweep'
+    el('signal').textContent=playing?'Scanning':reduced.matches?'Complete':'Stopped'
     if (playing) {
       startTime=performance.now()
       frame=requestAnimationFrame(tick)
@@ -353,7 +391,11 @@ function buildTerrain() {
     cancelAnimationFrame(frame)
     frame=requestAnimationFrame(draw)
   }
-  canvas.onclick=()=>button.click()
+  canvas.onclick=e=>{
+    const p=e.offsetX/canvas.clientWidth
+    const i=peaks.map(([x,z])=>Math.abs((300+(x+yaw*(z-.5)-.5)*(585+240*z))/600-p))
+    selectPeak(i.indexOf(Math.min(...i)))
+  }
   new ResizeObserver(()=>{
     canvas.width=Math.min(1440,Math.round(canvas.clientWidth*devicePixelRatio))
     canvas.height=canvas.width*520/600
