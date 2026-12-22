@@ -272,3 +272,30 @@ main section{scroll-margin-top:64px}
 @media(max-width:760px){.signal-sheet{max-height:49dvh;padding:14px;bottom:8px}.signal-sheet pre{max-height:14dvh}}
 @media(prefers-reduced-motion:no-preference){.signal-sheet:not([hidden]){animation:lift .2s ease-out}}
 @media(min-width:1101px){.signal-sheet{left:16px;right:auto}}
+
+.source-switch,.sim-strip{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}
+.source-switch button{font-size:16px}
+.source-switch button[aria-pressed=true]{background:#141414;color:#faf8f5}
+.source-switch button:last-child[aria-pressed=true]{background:#ff5753;color:#141414}
+.sim-strip{justify-content:space-between;padding:12px 0;border-block:1px solid #777;font:15px monospace}
+.sim-strip[hidden],#dashboard .soc-board[hidden]{display:none!important}
+#sim-data .actions a{color:#faf8f5}
+#sim-data button.next{background:#ff5753;font-weight:bold}
+#sim-data button:disabled{opacity:.5;cursor:default}
+#sim-data .stop:enabled{background:#ffbf86}
+#sim-data [role=status]{margin:20px 0;color:#ffbf86}
+#sim-data td:last-child{color:#ffbf86}
+#sim-data [data-match=true] td:last-child{color:#ff8885}
+#sim-data ol{max-height:265px}
+#sim-data table td[colspan]{color:#ccc}
+@media(prefers-reduced-motion:no-preference){#sim-data tbody tr:first-child,#sim-data li:first-child{animation:lift .25s ease-out}}
+@media(prefers-reduced-motion:no-preference){
+  #dashboard .soc-board:not([hidden]) dl>div{animation:tile-entry .46s cubic-bezier(.2,.75,.25,1) backwards}
+  #dashboard dl>div:nth-child(2){animation-delay:60ms}
+  #dashboard dl>div:nth-child(3){animation-delay:120ms}
+  #dashboard dl>div:nth-child(4){animation-delay:180ms}
+  @keyframes tile-entry{from{opacity:0;transform:translateY(14px)}}
+  @supports(animation-timeline:view()){
+    #dashboard .soc-board:not([hidden]) dl>div{animation-timeline:view();animation-range:entry 0% entry 55%}
+  }
+}

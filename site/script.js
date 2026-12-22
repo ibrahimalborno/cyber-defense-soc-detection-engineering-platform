@@ -1,3 +1,4 @@
+let monitor
 const choices = document.querySelectorAll('.choices button')
 for (const choice of choices) {
   choice.addEventListener('click', () => {
@@ -51,6 +52,7 @@ function buttons() {
   samples.forEach(button => button.disabled = active || busy)
   advance.textContent = busy ? 'Injecting…' : stage === 5 ? 'Campaign complete' :
     active ? 'Inject '+names[stage] : 'Start the campaign'
+  monitor?.controls()
 }
 function highlight(...ids) {
   if (!ids.length) routePackets(null)
@@ -133,7 +135,8 @@ function finish(stopped) {
   traceEvent('end',stopped?'Stopped':'Complete',outcome)
   stage = 5
   buttons()
-  if(document.querySelector('.signal-sheet')?.hidden!==false)card.scrollIntoView({block:'nearest',behavior:'instant'})
+  monitor.finishRun(outcome)
+  if(!monitor.visible() && document.querySelector('.signal-sheet')?.hidden!==false)card.scrollIntoView({block:'nearest',behavior:'instant'})
 }
 function transfer() {
   el('network').classList.add('risk')
@@ -142,6 +145,7 @@ function transfer() {
     const left = Math.max(0,deadline-performance.now())
     el('bytes').textContent = Math.floor((8000-left)/1000)*128+' B simulated · queued'
     el('guide').textContent = 'Isolate the server within '+Math.ceil(left/1000)+' s to stop release.'
+    monitor.clock(Math.ceil(left/1000))
     if (left===0) {
       results.push('Missed')
       el('progress').value = 5
@@ -164,7 +168,7 @@ async function play(kinds, button) {
   const token = generation
   busy = true
   buttons()
-  if(active && innerWidth<=1100) document.querySelector('.trace').scrollIntoView({block:'start',behavior:'instant'})
+  if(active && !monitor.visible() && innerWidth<=1100) document.querySelector('.trace').scrollIntoView({block:'start',behavior:'instant'})
   const before = button.textContent
   if (!active) {
     button.textContent = 'Injecting…'
@@ -214,6 +218,7 @@ advance.onclick = () => {
   if (!active) {
     reset()
     active = true
+    monitor.begin()
     start = performance.now()
     el('stream').textContent = 'Campaign started · synthetic events only'
     el('feed').textContent = ''
@@ -227,6 +232,7 @@ isolate.onclick = () => {
   finish(true)
 }
 el('reset').onclick = () => {
+  monitor.clear()
   reset()
   samples.forEach(b=>b.textContent=b.dataset.label)
 }
@@ -740,6 +746,7 @@ function signalMonitor() {
   }
   function update(kind,status,detail,event){
     cancelAnimationFrame(frame)
+    if(event || status==='Checking') monitor?.event(kind,status,detail,event)
     if(kind==='reset'){
       dismiss(false)
       records=keys.map(()=>({lines:[]}))
@@ -796,3 +803,152 @@ function signalMonitor() {
   return update
 }
 const traceEvent=signalMonitor()
+
+
+// Campaign records live only in this page. The imported dashboard keeps its own DOM and state.
+function campaignMonitor(){
+  const root=el('dashboard')
+  const live=root.querySelector('.soc-board')
+  const bar=document.createElement('div')
+  bar.className='source-switch'
+  bar.innerHTML='<button aria-controls="run-data">Real lab</button><button aria-controls="sim-data">Campaign simulation</button>'
+  live.id='run-data'
+  live.before(bar)
+  const sim=document.createElement('div')
+  sim.className='soc-board'
+  sim.id='sim-data'
+  sim.innerHTML=`<small>Simulation only / Browser time</small><h2>SOC dashboard</h2>
+  <p>These events come from this campaign only. They never enter the live run or its reports.</p>
+  <div class="soc-console"><dl></dl>
+  <div class="actions"><button class="next"></button><button class="stop">Isolate host</button><a href="#network">Network map ↑</a></div>
+  <p role="status"></p>
+  <h3>Simulated decisions</h3>
+  <div class="soc-scroll"><table><thead><tr><th>Elapsed</th><th>Activity</th><th>Rule / search</th><th>Decision</th></tr></thead><tbody class="sim-events"></tbody></table></div>
+  <h3>Campaign timeline</h3><ol></ol></div>`
+  live.after(sim)
+  const strip=document.createElement('div')
+  strip.className='sim-strip'
+  strip.innerHTML='<span></span><button>View dashboard ↓</button>'
+  el('guide').after(strip)
+  const [realTab,simTab]=bar.children
+  const next=sim.querySelector('.next'), stop=sim.querySelector('.stop')
+  const body=sim.querySelector('tbody'), timeline=sim.querySelector('ol')
+  const message=sim.querySelector('[role=status]')
+  const activities={ping:'Ping sweep',scan:'Port scan',login:'Failed logins',beacon:'Beaconing',smb:'SMB',dns:'DNS'}
+  const counters=['Evaluated','Matches','Detected','Missed'].map(name=>{
+    const tile=document.createElement('div')
+    tile.innerHTML='<dt>'+name+'</dt><dd>0</dd>'
+    sim.querySelector('dl').append(tile)
+    return tile.lastChild
+  })
+  let counts, started, origin, status
+  function view(training){
+    live.hidden=training
+    sim.hidden=!training
+    realTab.setAttribute('aria-pressed',String(!training))
+    simTab.setAttribute('aria-pressed',String(training))
+  }
+  realTab.onclick=()=>view(false)
+  simTab.onclick=()=>view(true)
+  strip.querySelector('button').onclick=()=>{
+    view(true)
+    root.scrollIntoView({block:'start'})
+  }
+  function controls(){
+    next.textContent=advance.textContent
+    next.disabled=busy
+    stop.disabled=isolate.disabled
+    if(active && !busy)message.textContent=status+' · Next: '+names[stage]
+    if(!active && started)next.textContent='New campaign'
+    if(!active&&!started)next.textContent='Start the campaign'
+  }
+  next.onclick=()=>{
+    if(busy)return
+    if(!active && started)el('reset').click()
+    advance.click()
+    view(true)
+  }
+  stop.onclick=()=>isolate.click()
+  function elapsed(){return '+'+((performance.now()-origin)/1000).toFixed(1)+'s'}
+  function log(text){
+    const li=document.createElement('li')
+    const time=document.createElement('time')
+    time.textContent=elapsed()
+    li.append(time,document.createTextNode(text))
+    timeline.prepend(li)
+    timeline.scrollTop=0
+  }
+  function show(){
+    counters.forEach((tile,i)=>{
+      if(tile.textContent===String(counts[i]))return
+      tile.textContent=counts[i]
+      if(started && !reduced.matches)tile.parentElement.animate([
+        {transform:'scale(1)',borderColor:'#473d40'},
+        {transform:'scale(1.035)',borderColor:'#ff7774',backgroundColor:'#482126'},
+        {transform:'scale(1)',borderColor:'#473d40'}
+      ],{duration:480,easing:'ease-out'})
+    })
+    strip.firstChild.textContent='Simulation · '+counts[1]+' matches / '+counts[2]+' detected / '+counts[3]+' missed'
+  }
+  function clear(){
+    started=false
+    counts=[0,0,0,0]
+    body.innerHTML='<tr><td colspan="4">No simulated decisions yet.</td></tr>'
+    timeline.replaceChildren()
+    message.textContent='Start a campaign to stream events here.'
+    strip.hidden=true
+    show()
+    controls()
+  }
+  function begin(){
+    clear()
+    origin=performance.now()
+    started=true
+    status='Campaign started'
+    strip.hidden=false
+    view(true)
+    log(status)
+    controls()
+  }
+  function event(kind,state,line,sample){
+    if(!started||!active)return
+    const name=activities[kind]
+    if(state==='Checking'){
+      message.textContent='Checking · '+name
+      log(name+' · '+line)
+      return
+    }
+    const hit=sample.alerts.length>0
+    if(!counts[0])body.replaceChildren()
+    counts[0]++
+    counts[1]+=sample.alerts.length
+    counts[hit?2:3]++
+    status=name+' · '+state
+    message.textContent=status
+    const row=document.createElement('tr')
+    const fields=[elapsed(),name,hit?sample.alerts.join(' / '):lab[kind].name+' · '+lab[kind].id,state]
+    fields.forEach((value,i)=>{
+      const td=document.createElement('td')
+      td.dataset.label=sim.querySelectorAll('th')[i].textContent
+      td.textContent=value
+      row.append(td)
+    })
+    row.dataset.match=String(hit)
+    body.prepend(row)
+    body.parentElement.parentElement.scrollTop=0
+    log(status+' · '+line)
+    show()
+  }
+  function finishRun(outcome){
+    if(!started)return
+    log(outcome)
+    message.textContent=outcome
+    controls()
+  }
+  clear()
+  view(false)
+  return {visible:()=>!sim.hidden && sim.getBoundingClientRect().top<innerHeight && sim.getBoundingClientRect().bottom>0,controls,clear,begin,event,finishRun,clock:left=>{
+    message.textContent='Transfer pending · '+left+' s to isolate the server'
+  }}
+}
+monitor=campaignMonitor()
