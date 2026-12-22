@@ -33,7 +33,7 @@ SEVERITY = {"login": "Medium", "success": "High", "beacon": "Medium", "slowscan"
 # These two cases run beside their normal action, so the address tells them apart.
 TARGETS = {
     ("beacon", "test"): "203.0.113.20", ("beacon", "control"): "203.0.113.30",
-    ("slowscan", "test"): "10.77.10.10", ("slowscan", "control"): "10.77.11.20",
+    ("slowscan", "test"): "10.77.10.10", ("slowscan", "control"): "10.77.10.2",
 }
 RUNS = Path("/logs/runs")
 
@@ -105,7 +105,7 @@ def prepare(run):
     found = windows(run)
     start, end = span(found)
     # Suricata writes a connection record a few seconds after the connection ends.
-    need = {"203.0.113.20": 11, "203.0.113.30": 11, "10.77.11.20": 24}
+    need = {"203.0.113.20": 11, "203.0.113.30": 11, "10.77.10.2": 24}
     for _ in range(18):
         seen = [e["dest_ip"] for e in connections(start, end)]
         ports = {e["dest_port"] for e in connections(start, end) if 8001 <= e["dest_port"] <= 8024 and e["dest_ip"] == "10.77.10.10"}

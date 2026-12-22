@@ -37,7 +37,8 @@ case "$case-$kind" in
   success-test)    for _ in $(seq 12); do login wrong-password labtest2; done; login "$LAB_PASSWORD" labtest2 ;;
   beacon-control)  for _ in $(seq 11); do nc -z -w 1 203.0.113.30 443; sleep $((RANDOM % 15 + 2)); done ;;
   beacon-test)     for _ in $(seq 11); do nc -z -w 1 203.0.113.20 443; sleep 9; done ;;
-  slowscan-control) for _ in $(seq 24); do nc -z -w 1 10.77.11.20 8001; sleep 2.5; done ;;
+  # The router answers here. Suricata would see traffic to the workstation twice.
+  slowscan-control) for _ in $(seq 24); do nc -z -w 1 10.77.10.2 8001; sleep 2.5; done ;;
   slowscan-test)   for p in $(seq 8001 8024); do nc -z -w 1 $S "$p"; sleep 2.5; done ;;
   *) echo "Unknown case $case $kind" >&2; exit 2 ;;
 esac > /dev/null 2>&1
