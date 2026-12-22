@@ -15,6 +15,8 @@ services:
       - logs:/logs
       - ../ids/suricata/rules:/rules:ro
       - ../siem/splunk/searches:/searches:ro
+      - ../detections/beaconing:/beaconing:ro
+      - ../tests/evasion:/evasion:ro
       - ./out:/out
     networks:
       outside: { ipv4_address: 10.77.50.2 }

@@ -1,16 +1,15 @@
 # Run the lab on a Windows PC
 
-This starts a small closed network on one PC, runs the seven tests from
-[the run sheet](../scripts/test-traffic/README.md) and collects what Suricata
-and Splunk saw. Docker Desktop is the only program to install.
+This starts a small closed network on one PC, runs ten tests and
+collects what Suricata and Splunk saw. Docker Desktop is the only program to install.
 
 ## Steps
 
 1. Double-click `Start-Lab.cmd`. It checks the PC first. If Docker Desktop is
    missing, it says how to get it and stops.
 2. The first time, read Splunk's terms and type `yes` to accept them.
-3. Wait. The first run downloads several GB. After that, the tests take a few
-   minutes.
+3. Wait. The first run downloads several GB. After that, the tests take about
+   ten minutes, and some steps wait on purpose.
 4. Read the summary on screen. It is also saved as `out/<run>/results.md`.
 5. If the results look right, open a terminal in this folder and run
    `.\Start-Lab.cmd -Publish`. This puts them in the dashboard pages on this
@@ -38,16 +37,19 @@ The router has no route to the internet, so test traffic stays inside. The
 outside the lab network. Splunk opens only on this PC. Its password is in
 `.env`, which git ignores.
 
-Suricata loads `local.rules` and `tuned.rules`. Splunk runs the search from
-`failed-login-detection.spl` with this lab's index and sourcetype filled in.
+Suricata loads `local.rules` and `tuned.rules`. Splunk runs four
+searches with this lab's index and sourcetype filled in:
+`failed-login-detection.spl`, `success-after-failures.spl`,
+`beaconing_search.spl` and `local-rules-v2.txt` for slow scans.
 
 ## What the results mean
 
 Each test has a normal action beside it that should stay quiet. "Caught"
-means the expected rule or search reported something during the test. Every
-test runs once with scripted traffic on one PC, so the result shows whether a
+means the expected rule or search reported something during the test. The beaconing and slow scan tests run
+at the same time as their normal actions, to save time. Every test runs once with scripted traffic on one PC, so the result shows whether a
 detection works in this lab. It is not a general detection rate.
 
-The failed login search counts in fixed five-minute blocks. The script starts
-that test early in a block. Failures split across two blocks can go unseen,
-which is a real limit of the search.
+The failed login and slow scan searches count in fixed five-minute blocks. The
+script starts those tests early in a block. Activity split across two blocks can go
+unseen, which is a real limit of both searches. `success-after-failures.spl`
+avoids it by looking back five minutes from each login.

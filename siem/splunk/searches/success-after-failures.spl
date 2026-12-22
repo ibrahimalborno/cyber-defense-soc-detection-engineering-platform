@@ -1,0 +1,29 @@
+|==============================================================================
+| Successful Logon After Failure Burst (Alert 2)
+|------------------------------------------------------------------------------
+| Purpose : Find a successful logon that follows a burst of failures for the
+|           same account and source. It can mean a guessed password
+|           (MITRE ATT&CK T1110).
+| Author  : Ibrahim Alborno (SOC lab)
+|
+| *** PLACEHOLDERS - EDIT BEFORE USE ***
+|   index=PLACEHOLDER_INDEX and sourcetype=PLACEHOLDER_SOURCETYPE, as in
+|   failed-login-detection.spl. Confirm the user, src and dest fields first.
+|
+| Threshold: 10 failures in the 5 minutes before the success. This matches
+| failed-login-detection.spl, but the 5 minutes slide with each event, so a
+| burst cannot hide by crossing a fixed time block.
+|==============================================================================
+
+index=PLACEHOLDER_INDEX sourcetype=PLACEHOLDER_SOURCETYPE
+    (EventCode=4624 OR EventCode=4625 OR "Accepted password" OR "Failed password")
+| eval outcome=if(EventCode=4625 OR searchmatch("Failed password"), "failure", "success")
+| sort 0 _time
+| streamstats time_window=5m count(eval(outcome="failure")) AS recent_failures BY src, user
+| where outcome="success" AND recent_failures >= 10
+| table _time, src, user, dest, recent_failures
+
+|==============================================================================
+| Next steps: treat it as a possible account compromise and follow
+| incident-response/playbooks/suspicious-login.md
+|==============================================================================
