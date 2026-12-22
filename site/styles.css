@@ -245,7 +245,7 @@ main section{scroll-margin-top:64px}
 .trace-top{display:flex;justify-content:space-between;color:#ff8885;font:14px monospace;text-transform:uppercase}
 .trace canvas,.scope canvas.trace-copy{display:block;width:100%;height:auto;aspect-ratio:600/230;cursor:default;margin:0}
 .trace-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font:13px/1.45 monospace}
-.trace-keys>div{border-top:1px solid currentColor;padding:5px 2px}
+.trace-keys>button{border-top:1px solid currentColor;padding:5px 2px}
 .trace-keys b{display:block;color:#faf8f5;font-weight:400}
 .trace-keys .current{background:#ffffff10}
 .trace-result{padding-top:12px;font:14px/1.45 monospace;min-height:55px;overflow-wrap:anywhere}
@@ -257,3 +257,18 @@ main section{scroll-margin-top:64px}
 @media(max-width:600px){.trace{padding:10px}.trace-keys{grid-template-columns:1fr 1fr}.trace-top{font-size:12px}.trace-result{font-size:13px}.telemetry{gap:8px}}
 
 .trace{scroll-margin-top:68px}.scope.following{display:flex;flex-direction:column;justify-content:center}
+
+.trace canvas,.scope.following canvas.trace-copy{cursor:pointer}
+.trace-keys button{font:inherit;border:0;border-radius:5px;text-align:left;background:transparent}
+.trace-keys button:is(:hover,:focus-visible,[aria-expanded=true]){background:#ffffff17;outline:1px solid currentColor;transform:none}
+.signal-sheet{position:fixed;z-index:20;right:16px;bottom:16px;width:min(420px,calc(100% - 32px));max-height:75dvh;overflow:auto;background:#191416;color:#faf8f5;border:1px solid #895653;border-radius:20px;padding:22px;box-shadow:0 14px 50px #0005;font-size:16px}
+.inspect-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;font:13px monospace}
+.signal-sheet h3{font-size:25px;letter-spacing:-.04em;margin:12px 0 4px}
+.signal-sheet button{font:14px Arial;padding:8px 14px}
+.signal-sheet .contain{background:#ffb383;color:#141414}
+.signal-sheet .rule-ref{font:14px/1.4 monospace;overflow-wrap:anywhere;color:#efb6ae}
+.signal-sheet p{margin:14px 0}
+.signal-sheet pre{font:14px/1.5 monospace;max-height:24dvh;overflow:auto;overflow-wrap:anywhere;margin:12px 0;padding:14px;background:#0c0a0a;border-radius:10px}
+@media(max-width:760px){.signal-sheet{max-height:49dvh;padding:14px;bottom:8px}.signal-sheet pre{max-height:14dvh}}
+@media(prefers-reduced-motion:no-preference){.signal-sheet:not([hidden]){animation:lift .2s ease-out}}
+@media(min-width:1101px){.signal-sheet{left:16px;right:auto}}

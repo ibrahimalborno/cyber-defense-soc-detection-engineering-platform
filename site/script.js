@@ -45,6 +45,8 @@ function buttons() {
   if(document.querySelector('.pin[aria-pressed=true]')) el('tryPeak').textContent=active||busy?'View current simulation →':'Simulate '+document.querySelector('.pin[aria-pressed=true]').title.toLowerCase()+' →'
   advance.disabled = busy || stage === 5
   isolate.disabled = !active || stage < 2
+  const shortcut=document.querySelector('.signal-sheet .contain')
+  if(shortcut)shortcut.hidden=isolate.disabled
   controls.forEach(input => input.disabled = busy)
   samples.forEach(button => button.disabled = active || busy)
   advance.textContent = busy ? 'Injecting…' : stage === 5 ? 'Campaign complete' :
@@ -90,11 +92,11 @@ function sample(kind) {
     return {logs:[kind === 'ping' ? 'ICMP / external → lab hosts' : 'TCP SYN / external → server',
       'Sample · '+total+' events / peak '+peak+' in '+rule.seconds+'s',
       ...(kind==='scan' ? [total+' distinct ports / one host pair'] : [])],
-      alerts, reason:slow ? 'No alert — evaded in this synthetic sample' : 'No alert'}
+      metrics:{peak,total,v2:el('v2').checked}, alerts, reason:slow ? 'No alert — evaded in this synthetic sample' : 'No alert'}
   }
   if (kind === 'login') {
     const attempts = Number(el('attempts').value)
-    return {logs:['AUTH / one source → server',attempts+' failures in one '+rule.minutes+' min bucket'],
+    return {attempts,logs:['AUTH / one source → server',attempts+' failures in one '+rule.minutes+' min bucket'],
       alerts:attempts >= rule.count ? [label(kind)] : [],reason:'No alert · below login threshold'}
   }
   if (kind === 'beacon') {
@@ -103,7 +105,7 @@ function sample(kind) {
       (i%2 ? 40 : 10)+Math.floor(Math.random()*10) : lab.period)
     const mean = gaps.reduce((a,b)=>a+b,0)/gaps.length
     const spread = Math.sqrt(gaps.reduce((s,n)=>s+(n-mean)**2,0)/(gaps.length-1))
-    return {logs:['FLOW / server → external peer',...gaps.map(n=>'Connection start · +'+n+'s'),
+    return {intervals:gaps.length,spread:spread/mean,logs:['FLOW / server → external peer',...gaps.map(n=>'Connection start · +'+n+'s'),
       'Relative spread '+(spread/mean).toFixed(3)],alerts:gaps.length>=rule.count && spread/mean<=rule.max ?
       [rule.name+' · '+rule.id] : [],reason:'No alert · irregular gaps'}
   }
@@ -131,7 +133,7 @@ function finish(stopped) {
   traceEvent('end',stopped?'Stopped':'Complete',outcome)
   stage = 5
   buttons()
-  card.scrollIntoView({block:'nearest',behavior:'instant'})
+  if(document.querySelector('.signal-sheet')?.hidden!==false)card.scrollIntoView({block:'nearest',behavior:'instant'})
 }
 function transfer() {
   el('network').classList.add('risk')
@@ -181,7 +183,7 @@ async function play(kinds, button) {
       if (!reduced.matches) await pause()
     }
     if (token!==generation) return
-    traceEvent(kind,event.alerts.length?'Detected':'No match',event.alerts.length?event.alerts.join(' / '):event.reason)
+    traceEvent(kind,event.alerts.length?'Detected':'No match',event.alerts.length?event.alerts.join(' / '):event.reason,event)
     if (event.alerts.length) {
       if (el('feed').textContent==='No alerts yet.') el('feed').textContent=''
       if(first===null) first=((performance.now()-start)/1000).toFixed(2)
@@ -597,11 +599,91 @@ function signalMonitor() {
   live.append(summary,back)
   scope.append(live)
   const cells=titles.map((title,i)=>{
-    const cell=document.createElement('div')
+    const cell=document.createElement('button')
     cell.innerHTML='<b>0'+(i+1)+' '+title+'</b><span></span>'
     legend.append(cell)
     return cell
   })
+  let selected=-1, records
+  const sheet=document.createElement('aside')
+  sheet.className='signal-sheet'
+  sheet.hidden=true
+  sheet.id='peak-details'
+  sheet.setAttribute('aria-label','Simulated detection details')
+  sheet.innerHTML=`<div class="inspect-bar"><strong>SIMULATED / EVENT LOG</strong><button aria-label="Close inspection">Close ×</button></div>
+    <h3></h3><div class="rule-ref"></div><p class="explain"></p><pre></pre>
+    <button class="contain">Isolate host</button>`
+  document.body.append(sheet)
+  const close=sheet.querySelector('button')
+  const contain=sheet.querySelector('.contain')
+  contain.onclick=()=>isolate.click()
+  function dismiss(restore=true){
+    if(selected>=0 && restore)cells[selected].focus({preventScroll:true})
+    selected=-1
+    sheet.hidden=true
+    cells.forEach(cell=>cell.setAttribute('aria-expanded','false'))
+  }
+  close.onclick=()=>dismiss()
+  document.addEventListener('keydown',e=>{
+    if(!sheet.hidden && e.key==='Escape')dismiss()
+  })
+  function inspect(i){
+    selected=i
+    cells.forEach((cell,k)=>cell.setAttribute('aria-expanded',String(i===k)))
+    sheet.hidden=false
+    refresh()
+    close.focus({preventScroll:true})
+  }
+  function refresh(){
+    if(selected<0)return
+    const i=selected
+    const record=records[i]
+    const state=states[i]
+    const rule=lab[keys[i]]
+    const header=sheet.querySelector('h3')
+    header.textContent=titles[i]+' · '+state
+    header.style.color=colors[state]
+    sheet.querySelector('.rule-ref').textContent=rule.name+' · '+rule.id
+    const message={
+      Waiting:'This event has not started. No decision has been made.',
+      Checking:'Receiving simulated events. The decision appears when this sample finishes.',
+      Stopped: record.verdict ? record.why+' Isolation stopped the transfer after evaluation.' :
+        record.lines.length?'Isolation interrupted this sample before a decision.':'Isolation prevented this stage from starting.'
+    }
+    sheet.querySelector('.explain').textContent=message[state]||record.why
+    const log=sheet.querySelector('pre')
+    log.textContent=record.lines.length?record.lines.map((line,j)=>String(j+1).padStart(2,'0')+'  '+line).join('\n'):'No simulated records yet.'
+    if(record.verdict)log.textContent+='\n\n↳ '+record.verdict
+    log.scrollTop=log.scrollHeight
+    contain.hidden=isolate.disabled || !active
+  }
+  for(const [i,cell] of cells.entries()){
+    cell.setAttribute('aria-controls',sheet.id)
+    cell.onclick=()=>inspect(i)
+  }
+  for(const display of [canvas,mirror]){
+    display.onclick=e=>{
+      const rect=display.getBoundingClientRect()
+      inspect(Math.min(5,Math.max(0,Math.floor(6*(e.clientX-rect.left)/rect.width))))
+    }
+  }
+  panel.querySelector('.trace-top span').textContent='Select a peak ↗'
+  function explain(kind,event){
+    const r=lab[kind]
+    const hit=event.alerts.length>0
+    if(kind==='scan'||kind==='ping'){
+      const {peak,total,v2}=event.metrics
+      const base=peak>r.count
+      let text='The busiest '+r.seconds+' seconds contained '+peak+(kind==='scan'?' SYN packets for one destination':' echo requests from one source')+'. The rule requires more than '+r.count+', so it '+(base?'matched.':'did not match.')
+      if(kind==='scan')text+=v2?' The separate v2 review '+(total>=lab.v2.count?'matched':'did not match')+' with '+total+' distinct ports in '+lab.v2.minutes+' minutes. It requires at least '+lab.v2.count+'.':' The separate v2 review was off.'
+      return text
+    }
+    if(kind==='login')return event.attempts+' failures came from one source in one '+r.minutes+'-minute bucket. That '+(hit?'meets':'falls below')+' the minimum of '+r.count+'. Failures alone do not prove access.'
+    if(kind==='beacon')return 'The sample had '+event.intervals+' gaps. The search requires at least '+r.count+' and relative spread no higher than '+r.max+'. The observed spread was '+event.spread.toFixed(3)+', so the timing '+(hit?'matched.':'did not match.')
+    if(kind==='smb')return 'Both endpoints were inside the lab. This rule looks for an external source connecting to an internal host on TCP 445, so it missed the internal activity.'
+    return 'The query ended in transfer.example. Its name did not contain '+lab.domain+'. The rule checks a specific indicator, not the length of a DNS label.'
+  }
+
   let states, heights, frame, focus, pulse, history
   function draw() {
     const w=canvas.width
@@ -656,9 +738,11 @@ function signalMonitor() {
     canvas.height=mirror.height=Math.round(canvas.width*230/600)
     draw()
   }
-  function update(kind,status,detail){
+  function update(kind,status,detail,event){
     cancelAnimationFrame(frame)
     if(kind==='reset'){
+      dismiss(false)
+      records=keys.map(()=>({lines:[]}))
       states=keys.map(()=>'Waiting')
       heights=keys.map(()=>16)
       history=keys.map(()=>'')
@@ -676,6 +760,11 @@ function signalMonitor() {
       focus=keys.indexOf(kind)
       states[focus]=status
       history[focus]=detail
+      if(status==='Checking')records[focus].lines.push(detail)
+      else {
+        records[focus].verdict=detail
+        records[focus].why=explain(kind,event)
+      }
       if(active && !scope.classList.contains('following')) {
         scope.style.minHeight=scope.offsetHeight+'px'
         scope.classList.add('following')
@@ -689,6 +778,7 @@ function signalMonitor() {
     })
     const text=focus<0?detail:titles[focus]+' · '+status+' — '+detail
     result.textContent=summary.textContent=text
+    refresh()
     const initial=heights.slice()
     const target=states.map(s=>({Waiting:16,Checking:68,Detected:134,'No match':42,Stopped:8})[s])
     const started=performance.now()
