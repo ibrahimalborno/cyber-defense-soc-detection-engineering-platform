@@ -278,6 +278,7 @@ for (const [name, source] of Object.entries(downloads)) {
 }
 
 
+let followPeaks
 // Synthetic signal landscape. The surface rolls on its own, lifts under the pointer and ripples when touched.
 function buildTerrain() {
   const canvas = el('terrain')
@@ -390,8 +391,10 @@ function buildTerrain() {
       const row = grid[j].map(project)
       ctx.beginPath()
       for(const [x,y] of row) ctx.lineTo(x,y)
-      ctx.lineTo(760,530)
-      ctx.lineTo(-160,530)
+      // Fill only as deep as the rows behind can reach. Filling to the bottom every time is slow.
+      const floor = horizon()+228*j/rows+95
+      ctx.lineTo(760,floor)
+      ctx.lineTo(-160,floor)
       ctx.fillStyle='#071624'
       ctx.fill()
       if (back) {
@@ -407,6 +410,14 @@ function buildTerrain() {
       line(row,grad,j%4===0?.85:.45)
       back=row
     }
+    // Soften the lower edge, because it lifts off the bottom of the screen during the scroll.
+    const edge=ctx.createLinearGradient(0,390,0,512)
+    edge.addColorStop(0,'#0000')
+    edge.addColorStop(1,'#000')
+    ctx.globalCompositeOperation='destination-out'
+    ctx.fillStyle=edge
+    ctx.fillRect(0,390,600,130)
+    ctx.globalCompositeOperation='source-over'
     if(playing) {
       const x=phase*600
       const light=ctx.createLinearGradient(x-80,0,x+2,0)
@@ -440,9 +451,14 @@ function buildTerrain() {
   const button=el('sweep')
   const story=canvas.closest('header')
   const chart=canvas.closest('.scope')
-  let quality=Math.min(2,devicePixelRatio), slow=0
+  let quality=Math.min(1.5,devicePixelRatio), slow=0, scrolled=0, drawn=0, cost=16
+  addEventListener('scroll',()=>{
+    scrolled=performance.now()
+    // The browser reports pointer moves while the page scrolls under a still mouse. Let the ground settle instead.
+    if(scrollY>20) leave()
+  },{passive:true})
   function size(){
-    canvas.width=Math.min(2100,Math.round(canvas.clientWidth*quality))
+    canvas.width=Math.min(1920,Math.round(canvas.clientWidth*quality))
     canvas.height=Math.round(canvas.width*canvas.clientHeight/Math.max(1,canvas.clientWidth))
   }
   function tick(t) {
@@ -451,11 +467,13 @@ function buildTerrain() {
     const step=Math.min(.05,(t-last)/1000)
     // If a device cannot keep up, draw fewer pixels before dropping frames.
     slow=t-last>34&&t-last<400 ? slow+1 : Math.max(0,slow-.5)
-    if(slow>24&&quality>.75) {
+    // Wait until the page is still, because a change in sharpness shows during a scroll.
+    if(slow>24&&quality>.75&&t-scrolled>400) {
       quality=Math.max(.75,quality*.75)
       slow=0
       size()
     }
+    const before=last
     last=t
     if(!paused) time+=step
     const follow=1-Math.exp(-step*7)
@@ -472,7 +490,14 @@ function buildTerrain() {
         el('signal').textContent='Complete'
       }
     } else yaw+=(pointer.turn-yaw)*follow*.6
-    if(chart.style.opacity!=='0') draw()
+    // Drawing the ground is the slowest part of the page. While it scrolls, draw it less often,
+    // and much less often on a computer that needs a long time for each drawing.
+    if(drawn===before) cost+=(Math.min(200,t-before)-cost)*.2
+    if(chart.style.opacity!=='0'&&(t-scrolled>160||t-drawn>(cost>28?110:30))) {
+      drawn=t
+      draw()
+    }
+    followPeaks?.()
     start()
   }
   const moving=()=>visible&&!reduced.matches&&(!paused||playing)
@@ -512,6 +537,7 @@ function buildTerrain() {
   }
   // Listen on the whole opening, because the headline and details sit above the canvas.
   story.addEventListener('pointermove',e=>{
+    if(scrollY>20) return
     const [x,z]=locate(e)
     if(Math.hypot(x-pointer.goalX,z-pointer.goalZ)>.05&&time-lastRipple>.22) {
       ripple(x,z,9)
@@ -525,7 +551,7 @@ function buildTerrain() {
   story.addEventListener('pointerdown',e=>{
     if(!e.target.closest('a,button')) ripple(...locate(e),40)
   },{passive:true})
-  const leave=()=>{
+  function leave(){
     pointer.goal=0
     pointer.turn=0
   }
@@ -958,7 +984,9 @@ function connectLandscape(){
   ]
   function choose(i){
     nodes.forEach((node,index)=>node.setAttribute('aria-pressed',String(index===i)))
-    scene.querySelector('.node-note').textContent=readings[i]
+    const name=document.createElement('b')
+    name.textContent=nodes[i].querySelector('span').textContent
+    scene.querySelector('.node-note').replaceChildren(name,' '+readings[i])
     wires.forEach((wire,j)=>wire.classList.toggle('hot',[[0,1],[1,2],[2,3],[2,4]][j].includes(i)))
   }
   nodes.forEach((node,i)=>{
@@ -992,12 +1020,20 @@ function connectLandscape(){
     scene.style.opacity=ease(t*3)
     stage.style.opacity=ease((t-.27)*2)
     scene.querySelector('.map-footer').style.opacity=ease((t-.45)*2.4)
-    const end=mobile?[[19,33],[50,33],[81,33],[29,57],[71,57]]:[[11,49],[30,49],[50,49],[81,35],[81,63]]
+    const end=mobile?[[19,41],[50,41],[81,41],[29,64],[71,64]]:[[11,49],[30,49],[50,49],[81,35],[81,63]]
+    place(t,end)
+    frame.style.setProperty('--light',ease((p-.84)/.16))
+  }
+  // The peaks keep moving, so the hosts follow them on every frame until the map is open.
+  let spot
+  function place(t,end){
+    spot=[t,end]
     const pins=[...chart.querySelectorAll('.pin')]
     const points=nodes.map((node,i)=>{
       const pin=pins[Math.min(i,2)]
       const a=parseFloat(pin.style.left)||50
-      const b=parseFloat(pin.style.top)||50
+      // The ground shrinks toward its middle. Start each host on its peak as drawn.
+      const b=47+((parseFloat(pin.style.top)||50)-47)*(1-.78*t)-3*t
       const x=a+(end[i][0]-a)*t
       const y=b+(end[i][1]-b)*t
       node.style.left=x+'%'
@@ -1014,7 +1050,9 @@ function connectLandscape(){
       }
       wire.style.strokeDashoffset=1-t
     })
-    frame.style.setProperty('--light',ease((p-.84)/.16))
+  }
+  followPeaks=()=>{
+    if(spot&&spot[0]>0&&spot[0]<1) place(...spot)
   }
   addEventListener('scroll',render,{passive:true})
   addEventListener('resize',()=>{last=-1;render()})
