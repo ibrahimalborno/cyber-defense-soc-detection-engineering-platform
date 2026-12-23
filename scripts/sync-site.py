@@ -51,6 +51,7 @@ script = re.sub(r'^const lab = .*',lambda _: "const lab = "+json.dumps(lab,ensur
 cards = re.findall(r'<article>.*?</article>',page.split('id="rules"')[1].split('</section>')[0],re.S)
 assert len(cards)==7
 assets = ["ids/suricata/rules/local.rules","siem/splunk/searches/failed-login-detection.spl",
+          "siem/splunk/searches/success-after-failures.spl",
           "detections/beaconing/beaconing_search.spl","detections/beaconing/beacon.sh",
           "tests/evasion/local-rules-v2.txt"]
 rows = [[v.strip() for v in r.split("|")[1:-1]] for r in coverage.splitlines() if r.startswith("|")][2:]
@@ -82,19 +83,26 @@ tools = [row.split("|")[2].strip().replace(chr(96),"") for row in readme.split("
 assert tools == re.findall(r'<span>(.*?)</span>',unescape(page.split('class="tools">')[1].split("</div>")[0]))
 tbody = "".join("<tr>"+"".join(f'<td data-label="{key}">{escape(v)}</td>' for key,v in zip(["Technique","Detection","Status"],r))+"</tr>" for r in rows)
 page = re.sub(r'<tbody>.*?</tbody>',lambda _: "<tbody>"+tbody+"</tbody>",page,flags=re.S)
-for gap in coverage.split("## Not covered yet")[1].splitlines():
+for gap in coverage.split("## Known gaps")[1].splitlines():
     if gap.startswith("- "):
         assert escape(gap[2:]) in page
-cases = re.findall(r'^\d\. (.+?) · (.+?) Evidence and verdict',session,re.M)
+cases = re.findall(r'^\d+\. (.+?) · (.+?) Evidence and verdict',session,re.M)
 commands = session.split("```spl\n")[1].split("```")[0].strip().splitlines()
-assert len(commands)==len(cases)==7 and page.count('class="panel"')==7
-replica = '<section id="replicate"><small>Reproduction / Saved events</small><h2>Replicate this lab</h2>'
+assert len(commands)==7
+rule_for = lambda command: re.search(r'signature_id"=(\d+)',command)
+sources = ["SID "+rule_for(c)[1] if rule_for(c) else "failed-logins.yml" for c in commands]
+# The last three cases show their saved search instead of a one-line command.
+for name in ("success-after-failures.spl","beaconing_search.spl","local-rules-v2.txt"):
+    text = read(next(path for path in assets if path.endswith("/"+name)))
+    commands.append(re.split(r'^\|=+$',text,flags=re.M)[2].strip() if "|====" in text else text.strip())
+    sources.append(name)
+assert len(commands)==len(cases)==page.count('class="panel"')==10
+replica = '<section id="replicate"><small>Reproduction / Closed lab</small><h2>Replicate this lab</h2>'
 intro,review,safety = notes.split("## Reproduction")[1].strip().split("\n\n")
 replica += f'<p>{intro}</p><p>{session.split("## 1. Configuration")[1].split("## 2.")[0].strip().replace(chr(96),"")}</p><p>{review}</p>'
-replica += '<details><summary>Download rules, searches and synthetic fixture</summary><div id="downloads"></div></details>'
-for n, ((title,action),command) in enumerate(zip(cases,commands),1):
-    sid = re.search(r'signature_id"=(\d+)',command)
-    result = next(row[2] for row in rows if ("SID "+sid[1] if sid else "failed-logins.yml") in row[1])
+replica += '<details><summary>Download the rules and searches</summary><div id="downloads"></div></details>'
+for n, ((title,action),command,source) in enumerate(zip(cases,commands,sources),1):
+    result = next(row[2] for row in rows if source in row[1])
     replica += f'<details><summary>{n:02} / {title}</summary><p>{action}</p><pre>{escape(command)}</pre><p>Result · {result}</p></details>'
 replica += f'<p><strong>{safety}</strong></p></section>'
 page = re.sub(r'<section id="replicate">.*?</section>',lambda _:replica,page,flags=re.S)
@@ -102,4 +110,4 @@ files = {path.split("/")[-1]:read(path) for path in assets}
 script = re.sub(r'^const downloads = .*',lambda _: "const downloads = "+json.dumps(files),script,flags=re.M)
 save("site/script.js",script)
 save("site/index.html",page)
-print("Checked 7 cases, 12 source downloads, coverage, rule parameters, hero and tools.")
+print("Checked 10 cases, 13 source downloads, coverage, rule parameters, hero and tools.")

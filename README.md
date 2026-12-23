@@ -90,7 +90,7 @@ sources in this lab are listed in `docs/soc-architecture.md`.*
 
 ## Detection Engineering
 
-All seven detections below caught their test in [one lab run on 2026-12-22](docs/lab-runs/2026-12-22.md). Each test ran once in a closed lab on one PC, so this is not a general detection rate.
+All ten detections below caught their test in [one lab run on 2026-12-23](docs/lab-runs/2026-12-23.md). Each test ran once in a closed lab on one PC, so this is not a general detection rate.
 
 | Detection | Source | Sigma |
 | --- | --- | --- |
@@ -101,12 +101,15 @@ All seven detections below caught their test in [one lab run on 2026-12-22](docs
 | LAB IDS Telnet Connection Attempt (cleartext protocol) | SID 1000005 | [telnet.yml](detections/sigma/telnet.yml) |
 | LAB IDS Inbound SMB Connection Attempt from External | SID 1000006 | [inbound-smb.yml](detections/sigma/inbound-smb.yml) |
 | Failed Login Detection | failed-login-detection.spl | [failed-logins.yml](detections/sigma/failed-logins.yml) |
+| Successful logon after failure burst | success-after-failures.spl | |
+| Beaconing | beaconing_search.spl | |
+| Slow scan search | local-rules-v2.txt | |
 
 ### Sigma
 I wrote [seven Sigma files](detections/sigma/README.md). I keep the packet fields and the login fields separate.
 
 ### Evasion and tuning
-I use an [offline comparison](tests/evasion/evasion-test-plan.md) to review timing and false positives. I record the original rule and the candidate separately.
+A slow port scan stays under the limit of the port scan rule. I wrote a [second search](tests/evasion/evasion-test-plan.md) for it and tested both in the lab.
 
 ### Beaconing
 I wrote [beaconing_search.spl](detections/beaconing/beaconing.md). I compare regular and irregular event times for each pair of hosts.
@@ -119,7 +122,6 @@ I track each detection in [my coverage map](docs/attack-coverage.md). I leave in
 
 I use these supporting entries during review:
 
-- Successful logon after failure burst · Alert 2 (configuration only)
 - Authentication Monitoring · authentication-monitoring.spl
 - Network Activity Review · network-activity.spl
 
@@ -244,7 +246,7 @@ cyber-defense-soc-detection-engineering-platform/
 │   ├── incident-response-process.md
 │   └── lessons-learned.md
 ├── siem/splunk/
-│   ├── searches/            (3 .spl searches)
+│   ├── searches/            (4 .spl searches)
 │   └── alerts/alert-configurations.md
 ├── ids/suricata/rules/
 │   ├── local.rules

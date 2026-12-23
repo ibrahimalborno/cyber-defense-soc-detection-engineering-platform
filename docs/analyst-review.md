@@ -6,17 +6,20 @@ I keep synthetic training separate from my run evidence. I use the scored exerci
 
 | Revision | Scope | Change | Evidence |
 | --- | --- | --- | --- |
-| 1 | Suricata SIDs 1000001–1000006 | Original sensor rules | [FILL FROM RUN] |
-| 2 candidate | tests/evasion/local-rules-v2.txt | Separate distinct-port review in Splunk | [FILL FROM RUN] |
+| 1 | Suricata SIDs 1000001–1000006 | Original sensor rules | [Lab run](lab-runs/2026-12-23.md), except the port scan rule, which ran as revision 2 |
+| 2 | Suricata SID 1000002 | One alert per target per minute | [Lab run](lab-runs/2026-12-23.md) |
+| Search | tests/evasion/local-rules-v2.txt | Separate distinct-port search in Splunk | [Lab run](lab-runs/2026-12-23.md) |
 
 I use Git history for individual revisions. I keep the sensor and candidate search separate. I run `python tests/defensive/check.py` with the dependencies listed in the workflow. It checks conversion, grouping and count boundaries on synthetic records and verifies dashboard import. It does not execute SPL or emulate a sensor.
 
 ## Live comparison
 
-I compare the same reviewed cases before and after tuning. I subtract the source event time from the alert creation time in UTC after checking clock offsets. I leave latency blank if I have only a bucket timestamp.
+| Case | Detection | Evidence | Result |
+| --- | --- | --- | --- |
+| Fast port scan | SID 1000002, revision 2 | [Lab run](lab-runs/2026-12-23.md) | Caught |
+| Slow port scan | SID 1000002, revision 2 | [Lab run](lab-runs/2026-12-23.md) | Stayed quiet, as expected |
+| Slow port scan | Slow scan search | [Lab run](lab-runs/2026-12-23.md) | Caught |
 
-| Case | Rule version | Evidence | Analyst decision | False positive reason | Follow-up | Latency |
-| --- | --- | --- | --- | --- | --- | --- |
-| [FILL FROM RUN] | [FILL FROM RUN] | [FILL FROM RUN] | [FILL FROM RUN] | [FILL FROM RUN] | [FILL FROM RUN] | [FILL FROM RUN] |
+The original revision did not run in the lab. I did not measure latency.
 
 I save redacted screenshots and reports only after review. I record my decisions here because browser notes are temporary.

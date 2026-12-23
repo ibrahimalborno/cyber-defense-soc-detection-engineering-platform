@@ -22,16 +22,15 @@ false positive waiting to happen).
 
 | Field | Value |
 | ----- | ----- |
-| Source search | Correlation of the two searches: failure burst for a `src`/`user`, then an `EventCode=4624` (or Linux "Accepted") for the same pair shortly after |
+| Source search | `siem/splunk/searches/success-after-failures.spl`: at least 10 failures for the same `src` and `user` in the 5 minutes before a success |
 | Schedule | Every 5–10 minutes *(starting pattern)* |
 | Trigger | Results count > 0 |
 | Severity | High |
 | Analyst action | Treat as a potential account compromise: `playbooks/suspicious-login.md`, open an incident report |
 | ATT&CK | T1110: Brute Force (success stage) |
 
-> [TODO: if you have not built Alert 2 as a separate saved search yet, say
-> so here and describe how you check for it manually during triage. An
-> honestly manual step beats a documented-but-nonexistent alert.]
+I tested this search in the closed lab. I have not saved it as a scheduled
+alert, so I run it by hand during triage.
 
 ## Reporting searches (not alerts)
 

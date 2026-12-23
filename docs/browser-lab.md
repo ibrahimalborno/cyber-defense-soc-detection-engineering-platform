@@ -16,8 +16,8 @@ The full-screen campaign and the manual controls run the same simulation. The si
 
 ## Reproduction
 
-I use my Windows and Linux endpoints, pfSense firewall, Suricata sensor and Splunk. I check which forwarders, syslog feeds or file inputs I actually enabled. The run on 2026-12-22 used a closed container lab on one PC, with Suricata 7.0.3 and Splunk. Its hosts and settings are in the lab folder.
+I run the closed lab in the lab folder on one Windows PC. It starts Suricata, Splunk and a small network of four machines in containers. The script checks the PC, starts the lab, runs every test and writes a results file.
 
-I use approved saved records for the seven checks. I set the time picker and substitute my own index, sourcetype and mapped fields. I search EVE alert records by signature ID. A match in an old record only confirms what I can retrieve. It does not validate the sensor. I keep replay, simulation and live results separate.
+Each test runs beside a normal action that should stay quiet. The searches below find the results again. They use placeholder names for the index and the sourcetype, so I replace those with my own. A search over saved records shows what was recorded. It does not test the sensor.
 
 I run this only in my own isolated lab. I never use networks or systems I do not own.

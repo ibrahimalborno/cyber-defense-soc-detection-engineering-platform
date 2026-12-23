@@ -1,4 +1,4 @@
-# Checks this PC, starts the closed SOC lab and runs the seven tests.
+# Checks this PC, starts the closed SOC lab and runs the ten tests.
 #   Start-Lab.cmd            check, start and run the tests
 #   Start-Lab.cmd -Check     only check what is installed, change nothing
 #   Start-Lab.cmd -Stop      stop the lab and keep its data
@@ -98,7 +98,8 @@ if ($Check) { exit 0 }
 
 Set-LabEnv
 Write-Host "`nStarting the lab. The first time downloads several GB, so it can take a while."
-Compose up -d --build
+# -V refreshes the Splunk settings when the lab files have changed.
+Compose up -d --build -V
 Wait-Ready 'Suricata' 3 { & docker compose exec -T router grep -q 'Engine started' /logs/suricata.log 2>$null; $LASTEXITCODE -eq 0 }
 foreach ($from in 'outside', 'workstation') {
     Wait-Ready "the network from $from" 1 { & docker compose exec -T $from nc -z -w 2 10.77.10.10 22 2>$null; $LASTEXITCODE -eq 0 }
@@ -106,15 +107,18 @@ foreach ($from in 'outside', 'workstation') {
 Wait-Ready 'Splunk' 15 { (& docker compose ps splunk --format '{{.Health}}' 2>$null) -eq 'healthy' }
 
 $run = (Get-Date).ToUniversalTime().ToString('yyyyMMdd-HHmmss')
-Write-Host "`nRunning the tests. The last one can wait up to 90 seconds before it starts."
+Write-Host "`nRunning the tests. This takes about ten minutes, and some steps wait on purpose."
 $cases = @(
     @('sweep', 'outside', 'Ping sweep'), @('scan', 'outside', 'Port scan'),
     @('ip', 'workstation', 'Test IP connection'), @('dns', 'workstation', 'Test DNS lookup'),
     @('telnet', 'workstation', 'Telnet attempt'), @('smb', 'outside', 'SMB attempt'),
-    @('login', 'outside', 'Failed logins'))
+    @('login', 'outside', 'Failed logins'),
+    @('success', 'workstation', 'Successful login after failures'),
+    @('beacon', 'workstation', 'Beaconing', 'both'), @('slowscan', 'outside', 'Slow port scan', 'both'))
 foreach ($c in $cases) {
     Say '..' $c[2]
-    foreach ($kind in 'control', 'test') { Compose exec -T $c[1] /lab/act.sh $run $c[0] $kind }
+    $kinds = if ($c.Count -gt 3) { @('both') } else { @('control', 'test') }
+    foreach ($kind in $kinds) { Compose exec -T $c[1] /lab/act.sh $run $c[0] $kind }
 }
 Write-Host "`nCollecting results from Suricata and Splunk"
 Compose exec -T router python3 /lab/report.py prepare $run

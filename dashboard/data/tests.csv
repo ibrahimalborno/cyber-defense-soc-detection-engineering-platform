@@ -6,3 +6,6 @@ dns,caught
 telnet,caught
 smb,caught
 login,caught
+success,caught
+beacon,caught
+slowscan,caught

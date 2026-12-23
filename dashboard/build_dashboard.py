@@ -120,7 +120,7 @@ def view(rows, tests):
         if not tests:
             notes.append("Test totals need the reviewed run sheet.")
         if unconfirmed:
-            notes.append(f"Splunk results without alert confirmation ({unconfirmed}) are excluded from the alert count.")
+            notes.append(f"Alerts fired counts Suricata alerts. The table also lists {unconfirmed} Splunk search result{'s' if unconfirmed != 1 else ''}.")
         if "pending" in tests:
             notes.append(f"Awaiting review: {tests.count('pending')}.")
     headings = ("Time · UTC", "Rule name", "SID", "Source", "Destination", "Verdict")
@@ -138,7 +138,7 @@ def view(rows, tests):
         body.append('<tr><td colspan="6">No alert records imported.</td></tr>')
         timeline.append("<li>Waiting for timestamped records.</li>")
     return f"""<div class="soc-board">
-<small>Live run / {"Records imported" if rows or tests else "Awaiting evidence"}</small>
+<small>Live run / {"Suricata and Splunk records" if rows or tests else "Awaiting evidence"}</small>
 <h2>SOC dashboard</h2>
 {"".join("<p>"+note+"</p>" for note in notes)}
 <div class="soc-console">

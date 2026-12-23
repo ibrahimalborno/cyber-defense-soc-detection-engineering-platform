@@ -6,6 +6,9 @@ I use [the search](beaconing_search.spl) on connection starts. I map src, dest, 
 
 I run `sh beacon.sh regular` and `sh beacon.sh random` from this directory. Each prints synthetic CSV covering a ten-minute window. The regular series uses 30 seconds between rows. I import each separately in a scratch index with epoch mapped to _time in seconds. I select all time and filter on sample for one series at a time. I inspect the statistics before filtering as well. I keep these inputs separate from live evidence.
 
-- Regular fixture observations [FILL FROM RUN]
-- Random fixture observations [FILL FROM RUN]
-- Live pair, time range, intervals, spread, screenshot and verdict [FILL FROM RUN]
+## Lab result
+
+In the [2026-12-23 lab run](../../docs/lab-runs/2026-12-23.md) the workstation made 11 regular connection attempts to one test address and 11 irregular ones to another, at the same time.
+
+- Regular gaps varied by less than 0.1%, so the search reported the pair.
+- Irregular gaps varied by 48.9%, so the search stayed quiet.

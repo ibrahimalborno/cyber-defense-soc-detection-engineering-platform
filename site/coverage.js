@@ -9,12 +9,15 @@ const coverage = (() => {
   const filters = section.querySelector('.matrix')
   table.before(details)
   details.append(filters,table)
+  // The tiles already show the gaps, so their full text sits with the table.
+  details.append(...section.querySelectorAll(':scope > h3, :scope > ul'))
+  section.querySelector(':scope > br')?.remove()
 
   const states = {untested:'Not simulated',detected:'Detected',mixed:'Mixed results',missed:'Missed',gap:'No rule'}
   const live = explorer.coverageText.map(cells=>explorer.labResult(cells[2])).filter(Boolean)
   const total = explorer.coverageText.length
   const intro = make('p','coverage-intro',live.length
-    ? live.length+' of '+total+' detections have been run in the real lab, and '+live.filter(run=>run.outcome==='caught').length+' caught the test. The "Real lab" labels show those results. Colors show only simulated results from this visit.'
+    ? live.filter(run=>run.outcome==='caught').length+' of '+total+' detections caught their test in the real lab. You can also send simulated samples to the rules. Those results get their own colors, so the two never mix.'
     : 'Every rule here is written but not yet run in the real lab. Colors show simulated results from this visit.')
   const bar = make('div','heat-filters')
   bar.setAttribute('role','group')
@@ -28,7 +31,7 @@ const coverage = (() => {
     bar.append(b)
     return {b,value,count}
   })
-  const test = press('Send a matching sample to every rule',()=>sweep(),'primary')
+  const test = press('Send simulated samples',()=>sweep(),'primary')
   const wipe = press('Clear results',()=>{results.clear(); paint()})
   const tools = make('div','actions')
   tools.append(test,wipe)
@@ -64,16 +67,17 @@ const coverage = (() => {
     groups.get(group).append(node)
     tiles.push(item)
   }
+  const slow = text => text.includes('Slow scan search')
   const rows = [...explorer.coverageText].sort((a,b)=>b[0].startsWith('T')-a[0].startsWith('T'))
   for (const [technique,detection,status] of rows) {
     const key = keyFor(detection)
     const group = technique.startsWith('T') ? technique : 'Checks without a technique'
-    const title = explorer.titles[key] || (key==='beacon' ? 'Beaconing' : 'Success after failures')
-    const go = explorer.titles[key] ? ()=>explorer.open(key) : ()=>travel(el(key==='beacon'?'beaconing':'alert-review'))
+    const title = explorer.titles[key] || (key==='beacon' ? 'Beaconing' : slow(detection) ? 'Slow port scan' : 'Login after failures')
+    const go = explorer.titles[key] ? ()=>explorer.open(key) : ()=>travel(el(key==='beacon' ? 'beaconing' : slow(detection) ? 'tuning' : 'alert-review'))
     tile(group,title,detection,key,go,false,explorer.labResult(status))
   }
   const gaps = [['Encrypted sessions'],['Credential dumping'],['RDP lateral movement']]
-  ;[...section.querySelectorAll('ul li')].forEach((item,i)=>tile('Not covered yet',gaps[i]?.[0]||'Gap',item.textContent,null,null,true))
+  ;[...section.querySelectorAll('ul li')].forEach((item,i)=>tile('Known gaps',gaps[i]?.[0]||'Gap',item.textContent,null,null,true))
 
   function stateOf({key,gap}) {
     if (gap) return 'gap'
@@ -115,6 +119,9 @@ const coverage = (() => {
       count.textContent = totals[value]||0
     })
     wipe.hidden = !results.size
+    // The filters sort simulated results, so they wait for the first one.
+    bar.hidden = live.length>0 && !results.size
+    if (bar.hidden) filter = 'all'
   }
   function record(key,hit) {
     const entry = results.get(key)||{hits:0,total:0}
