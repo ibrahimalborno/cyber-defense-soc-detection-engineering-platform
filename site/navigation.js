@@ -33,7 +33,8 @@
     })
     here.textContent = current<0 ? 'Signal terrain' : links[current].textContent
     bar.style.transform = 'scaleX('+clamp01(scrollY/Math.max(1,scrollY+limit))+')'
-    nav.classList.toggle('compact',scrollY>60)
+    // Two limits, so the bar cannot flip back and forth around one position.
+    nav.classList.toggle('compact',scrollY>(nav.classList.contains('compact')?20:80))
     home.classList.toggle('shown',scrollY>innerHeight)
   }
   addEventListener('scroll',position,{passive:true})

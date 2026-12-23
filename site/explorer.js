@@ -297,6 +297,7 @@ const explorer = (() => {
   const mapSvg = topography.querySelector('svg')
   const nodes = [...topography.querySelectorAll('button')]
   const links = [[0,1],[1,2],[2,3],[2,4]]
+  const lines = [...mapSvg.querySelectorAll('line')]
   const drops = [0,1,2,4].map(node => {
     const line = document.createElementNS(space,'line')
     line.setAttribute('class','drop')
@@ -386,7 +387,9 @@ const explorer = (() => {
       const at = side => mix(parseFloat(nodes[a].style[side]),parseFloat(nodes[b].style[side]),n)+'%'
       couriers[i].setAttribute('cx',at('left'))
       couriers[i].setAttribute('cy',at('top'))
-      couriers[i].style.opacity = reduced.matches ? 0 : Math.sin(n*Math.PI)
+      // A signal needs a finished line to travel on.
+      const drawn = 1-parseFloat(lines[i].style.strokeDashoffset||1)
+      couriers[i].style.opacity = reduced.matches ? 0 : Math.sin(n*Math.PI)*smooth((drawn-.94)/.06)
     })
   })
   // After the lines connect, one signal at a time keeps travelling to its rule.

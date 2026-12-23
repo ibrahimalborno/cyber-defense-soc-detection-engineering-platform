@@ -64,7 +64,20 @@ nav.compact .nav-progress{display:block;position:absolute;left:0;bottom:0;width:
 .story header:after{display:none}
 .topography .drop{stroke:#81f5d6;stroke-width:1.6;stroke-opacity:.75}
 .courier{fill:#d9fff6;filter:drop-shadow(0 0 7px #81f5d6)}
-.map-footer .node-note{background:#07141ed9;box-shadow:0 0 0 12px #07141ed9;border-radius:4px}
+.map-copy{top:max(8%,84px)}
+.map-copy h2{font-size:clamp(34px,min(5vw,8.4svh),84px)}
+.map-copy .node-note{max-width:min(62%,880px);margin-top:12px;font-size:clamp(16px,1.35vw,21px);line-height:1.4;color:#e3efef}
+.map-copy .node-note b{display:block;color:var(--mint)}
+.map-footer{justify-content:flex-start}
+@media(min-width:760px){.map-footer .pill{position:absolute;bottom:0;left:67.6%;transform:translateX(-50%);white-space:nowrap}}
+@media(max-width:759px){.map-copy .node-note{max-width:none}}
+/* Fading and moving parts get their own layers, so a scroll does not repaint the grain and the text. */
+.story .intro,.topography,.map-copy,.map-footer{will-change:transform,opacity}
+.story .scopeTop,.story .scopeBottom,.story .scope .peakInfo{will-change:opacity}
+.story .plot:before,.story .scope:before,.story #terrain{will-change:transform,opacity}
+/* The grain and grid fade before the ground shrinks, so their edges never show. */
+.story .plot:before{opacity:calc(1 - var(--away,0))}
+.story .scope:before{opacity:calc(.48*(1 - var(--away,0)))}
 .topography button span{background:#07141ecc;padding:2px 8px;border-radius:8px}
 .descent{position:relative;color:#edf9f6;background:linear-gradient(#07141e 0,#0b1e2a 24%,#29424f 56%,#627c89 82%,var(--slate) 93%,#e1e9e6)}
 .descent section{position:relative;width:min(88%,1240px);margin:auto;padding:190px 0 150px;border:0}
