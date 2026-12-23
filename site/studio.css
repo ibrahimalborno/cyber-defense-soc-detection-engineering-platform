@@ -68,6 +68,9 @@ nav.compact .nav-progress{display:block;position:absolute;left:0;bottom:0;width:
 .topography button span{background:#07141ecc;padding:2px 8px;border-radius:8px}
 .descent{position:relative;color:#edf9f6;background:linear-gradient(#07141e 0,#0b1e2a 24%,#29424f 56%,#627c89 82%,var(--slate) 93%,#e1e9e6)}
 .descent section{position:relative;width:min(88%,1240px);margin:auto;padding:190px 0 150px;border:0}
+.descent .project-copy{position:relative;width:min(88%,1240px);max-width:none;margin:auto;padding:190px 0 0;scroll-margin-top:0}
+.descent .project-copy p{max-width:950px}
+.descent .project-copy+section{padding-top:130px}
 .descent small{color:var(--mint)}
 .descent article{color:#0b1a23}
 .descent article small{color:#006250}
@@ -106,7 +109,7 @@ nav.compact .nav-progress{display:block;position:absolute;left:0;bottom:0;width:
 .rule-raw summary:hover{color:var(--mint)}
 .rule-raw pre{background:#06131d;border:1px solid var(--rule);border-radius:12px;max-height:260px;margin:14px 0;color:#dbe8ea}
 @media(max-width:1000px){.explorer{grid-template-columns:1fr}.rule-tab{grid-template-columns:auto 1fr;align-items:baseline;gap:14px;padding:10px 16px}.rule-tab span{text-align:right}.rule-facts{grid-template-columns:1fr;gap:16px}}
-@media(max-width:620px){.descent section{padding:120px 0 100px}.rule-stage canvas{height:270px}.rule-stage{padding:12px 10px}}
+@media(max-width:620px){.descent section{padding:120px 0 100px}.descent .project-copy{padding-top:120px}.descent .project-copy+section{padding-top:80px}.rule-stage canvas{height:270px}.rule-stage{padding:12px 10px}}
 
 /* Campaign launch */
 .launch{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);margin-top:32px;border-radius:26px;overflow:hidden;background:radial-gradient(ellipse at 34% 40%,#123543,#07141e 72%);color:#edf9f6;min-height:500px}
@@ -364,3 +367,7 @@ footer{display:block;width:100%;padding:0;background:var(--navy);color:#edf9f6}
 .endings .pill{background:var(--mint);color:var(--navy);border-color:var(--mint)}
 .signoff{margin-top:auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-top:240px}
 .signoff>*{background:#07141ecc;padding:4px 10px;border-radius:8px}
+.split>div>p+p{margin-top:14px}
+.split>div>small{display:block;margin-bottom:10px}
+@media(min-width:760px){#run-review .grid{grid-template-columns:1fr 1fr}#run-review .grid article{grid-column:auto}}
+.heat-filters[hidden]{display:none}

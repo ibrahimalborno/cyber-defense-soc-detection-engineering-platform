@@ -1,2 +1,5 @@
-_time,rule_name,src,failed_attempts
-1797982200,Failed Login Detection,10.77.50.5,12
+_time,rule_name,src,dest,failed_attempts,severity,verdict
+1797984000,Failed Login Detection,10.77.50.5,,12,Medium,Planned test
+1797984226.577804,Successful logon after failure burst,10.77.11.20,,12,High,Planned test
+1797984229,Beaconing,10.77.11.20,203.0.113.20,,Medium,Planned test
+1797984300,Slow scan search,10.77.50.5,10.77.10.10,,Medium,Planned test

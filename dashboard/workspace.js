@@ -70,7 +70,8 @@
       row.hidden=timeline[i].hidden=!visible
       if(visible) count++
     })
-    status.textContent=cases.length ? count+' of '+cases.length+' records · '+cases.filter(x=>x.values[1]==='False positive').length+' marked false positive in this tab' : ''
+    const marked=cases.filter(x=>x.values[1]==='False positive').length
+    status.textContent=cases.length ? count+' of '+cases.length+' records'+(marked ? ' · '+marked+' marked false positive in this tab' : '') : ''
   }
   for(const field of [search,severity,state]) field.oninput=filter
   filter()

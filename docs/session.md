@@ -1,10 +1,10 @@
 # My lab session
 
-I keep the SIEM private. I share sanitized copies only. I use a separate folder for each case. The first run is in [lab-runs/2026-12-22.md](lab-runs/2026-12-22.md).
+I keep the SIEM private. I share sanitized copies only. I use a separate folder for each case. The latest run is in [lab-runs/2026-12-23.md](lab-runs/2026-12-23.md). The [first run](lab-runs/2026-12-22.md) covered seven of the ten tests.
 
 ## 1. Configuration
 
-I record the Git revision, UTC clock offsets, lab boundary, interfaces, HOME_NET and EXTERNAL_NET. I confirm that the sensor includes local.rules. I save the output and exit code of `suricata -T -c /etc/suricata/suricata.yaml`. I stop on configuration errors. I check EVE timestamps and signature IDs against indexed records. I verify index, sourcetype, field names, collection delays and time zone using a known record per source. I run only the search body of the legacy SPL files. I leave out the decorative headers and footer notes. I check alert schedules and suppression separately. The lab folder holds the configuration used on 2026-12-22.
+I check that Suricata accepts every rule with `suricata -T`. I check that Splunk received every alert before I trust a quiet result. I keep the sensor clock in UTC, so both tools show the same time. In another network, I first set HOME_NET, the index, the sourcetype and the field names to match it.
 
 ## 2. Base cases
 
@@ -40,13 +40,16 @@ At least 10 failures from one source in a five-minute bucket, across accounts. I
 
 ### Evidence order
 
-1. Port scan · I review incoming SYN events for one destination. Evidence and verdict in the [2026-12-22 run](lab-runs/2026-12-22.md)
-2. Failed logins · I review a batch of failed authentication records. Evidence and verdict in the [2026-12-22 run](lab-runs/2026-12-22.md)
-3. Ping sweep · I review echo requests from one source. Evidence and verdict in the [2026-12-22 run](lab-runs/2026-12-22.md)
-4. Test IP · I check an outbound TCP attempt to the test address. Evidence and verdict in the [2026-12-22 run](lab-runs/2026-12-22.md)
-5. DNS indicator · I check a query containing the test domain. Evidence and verdict in the [2026-12-22 run](lab-runs/2026-12-22.md)
-6. Telnet · I check an internal SYN to TCP port 23. Evidence and verdict in the [2026-12-22 run](lab-runs/2026-12-22.md)
-7. SMB · I check a SYN from the outside lab segment to TCP port 445. Evidence and verdict in the [2026-12-22 run](lab-runs/2026-12-22.md)
+1. Port scan · I review incoming SYN events for one destination. Evidence and verdict in the [2026-12-23 run](lab-runs/2026-12-23.md)
+2. Failed logins · I review a batch of failed authentication records. Evidence and verdict in the [2026-12-23 run](lab-runs/2026-12-23.md)
+3. Ping sweep · I review echo requests from one source. Evidence and verdict in the [2026-12-23 run](lab-runs/2026-12-23.md)
+4. Test IP · I check an outbound TCP attempt to the test address. Evidence and verdict in the [2026-12-23 run](lab-runs/2026-12-23.md)
+5. DNS indicator · I check a query containing the test domain. Evidence and verdict in the [2026-12-23 run](lab-runs/2026-12-23.md)
+6. Telnet · I check an internal SYN to TCP port 23. Evidence and verdict in the [2026-12-23 run](lab-runs/2026-12-23.md)
+7. SMB · I check a SYN from the outside lab segment to TCP port 445. Evidence and verdict in the [2026-12-23 run](lab-runs/2026-12-23.md)
+8. Login after failures · I look for a successful login after many failures for the same account. Evidence and verdict in the [2026-12-23 run](lab-runs/2026-12-23.md)
+9. Beaconing · I measure how regular the gaps between connections are. Evidence and verdict in the [2026-12-23 run](lab-runs/2026-12-23.md)
+10. Slow port scan · I count different ports over five minutes. Evidence and verdict in the [2026-12-23 run](lab-runs/2026-12-23.md)
 
 ## 3. Timing and tuning
 
