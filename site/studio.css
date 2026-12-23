@@ -371,3 +371,5 @@ footer{display:block;width:100%;padding:0;background:var(--navy);color:#edf9f6}
 .split>div>small{display:block;margin-bottom:10px}
 @media(min-width:760px){#run-review .grid{grid-template-columns:1fr 1fr}#run-review .grid article{grid-column:auto}}
 .heat-filters[hidden]{display:none}
+/* Keep the heading clear of the text column beside it. */
+@media(min-width:921px){section.split{grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:48px}section.split>h2{font-size:clamp(34px,3.9vw,56px);text-wrap:balance}}
