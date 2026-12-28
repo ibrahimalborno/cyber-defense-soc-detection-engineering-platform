@@ -4,14 +4,14 @@
 %% docs/soc-architecture.md. Rendered PNG still to be captured in session.
 flowchart LR
     subgraph Sources["Log sources"]
-        FW["pfSense firewall<br/>firewall logs"]
-        WIN["Windows endpoints<br/>Windows auth logs"]
+        FW["pfSense firewall (planned)<br/>firewall logs"]
+        WIN["Windows endpoints (planned)<br/>Windows auth logs"]
         LIN["Linux endpoints<br/>Linux auth logs"]
         EVE["Suricata sensor<br/>EVE JSON and alerts"]
     end
 
     SENSOR["Suricata sensor<br/>rule-based IDS inspection"]
-    COLLECT["Collection<br/>forwarders / syslog / file inputs"]
+    COLLECT["Collection<br/>Splunk file inputs"]
     SPLUNK["Splunk SIEM<br/>index, searches, dashboards, alerts"]
     ANALYST["Analyst"]
     TRIAGE["Triage<br/>docs/alert-triage-process.md"]
@@ -20,9 +20,9 @@ flowchart LR
     REPORT["Incident reports"]
     REMED["Remediation tracker"]
 
-    WIN -->|"auth and system logs"| COLLECT
-    LIN -->|"auth and system logs"| COLLECT
-    FW -->|"firewall logs"| COLLECT
+    WIN -.->|"planned"| COLLECT
+    LIN -->|"login logs"| COLLECT
+    FW -.->|"planned"| COLLECT
     SENSOR --> EVE
     EVE -->|"EVE JSON and alerts"| COLLECT
     COLLECT -->|"logs, timestamps intact"| SPLUNK

@@ -1,7 +1,7 @@
 # Cyber Defense & SOC Detection Engineering Platform
 
 A security operations (SOC) lab for centralized log monitoring and
-detection engineering: logs are collected into a SIEM (Splunk / Elastic),
+detection engineering: logs are collected into a SIEM (Splunk),
 network intrusions are detected with Suricata rules and alerts, Nmap
 generates the test port scan, and incidents are documented with a
 consistent response process.
@@ -18,7 +18,7 @@ consistent response process.
 ## Status
 
 This project was designed and built in a home lab environment. It covers
-centralized log monitoring with Splunk and Elastic as the SIEM layer,
+centralized log monitoring with Splunk as the SIEM,
 Suricata IDS detection rules and alerts, and a test port scan generated
 with Nmap. Vulnerability scanning with OpenVAS is planned, with no scan
 recorded yet. This repository documents the design, the detection
@@ -37,8 +37,8 @@ vulnerabilities, and having a repeatable process for deciding what matters.
 
 This project builds that visibility layer as a small SOC platform:
 
-1. **Collect**: endpoint, firewall, and network logs are centralized in a
-   SIEM instead of living on individual machines.
+1. **Collect**: Linux login logs and Suricata network events are
+   centralized in a SIEM instead of living on individual machines.
 2. **Detect**: Suricata rules watch network traffic; SIEM searches watch
    the logs. Detections are mapped to MITRE ATT&CK where a mapping is
    genuinely supported.
@@ -67,15 +67,16 @@ This project builds that visibility layer as a small SOC platform:
 
 | Category | Tools |
 | -------- | ----- |
-| SIEM / log platform | Splunk, Elastic |
+| SIEM / log platform | Splunk |
 | Network IDS | Suricata |
 | Test traffic | Nmap (generates the test port scan) |
-| Log sources | Firewall logs, Windows/Linux authentication logs, Suricata EVE JSON |
+| Log sources | Linux authentication logs, Suricata EVE JSON |
 | Frameworks | MITRE ATT&CK (for detection mapping where supported) |
 | Scripting | Python (log sanitizer utility in `scripts/`) |
 | Documentation | Markdown (runbooks, playbooks, incident templates) |
 
-Planned, no scan recorded yet: vulnerability scanning with OpenVAS (Greenbone).
+Planned, no scan recorded yet: vulnerability scanning with OpenVAS (Greenbone),
+and log collection from Windows endpoints and a pfSense firewall.
 
 ## Architecture
 
@@ -85,8 +86,7 @@ Planned, no scan recorded yet: vulnerability scanning with OpenVAS (Greenbone).
 
 ### Pipeline (conceptual)
 
-Endpoints, firewall, and Suricata feed log collection (forwarders / syslog /
-files) into the SIEM, whose searches and alerts drive analyst triage;
+Linux login logs and Suricata events are read from files into the SIEM, whose searches and alerts drive analyst triage;
 triage leads to investigation in the SIEM and/or an incident report,
 with remediation tracked to closure. *Conceptual sketch only. The log
 sources in this lab are listed in `docs/soc-architecture.md`.*

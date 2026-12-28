@@ -64,6 +64,7 @@ panel that lied to you. Specific > generic.]
 ## Connection to the network lab
 
 The companion **Enterprise Network & Cloud Security Architecture** project
-built the segmented network and the firewall logging this SOC consumes.
+built the segmented network and its firewall logging. Sending those
+firewall logs into this SOC is planned.
 Building the network first made the detection work concrete: I knew what
 the segments were supposed to do, so I could detect when they didn't.

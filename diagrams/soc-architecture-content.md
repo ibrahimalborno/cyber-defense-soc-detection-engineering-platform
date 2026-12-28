@@ -10,16 +10,15 @@ architecture doc does not list.
 
 ### Log sources
 
-- Firewall logs: pfSense firewall. It generates firewall events.
-- Windows auth: Windows endpoints. They generate authentication and
-  system events.
-- Linux auth: Linux endpoints. They generate authentication and
-  system events.
+- Firewall logs (planned): pfSense firewall. Not collected yet.
+- Windows auth (planned): Windows endpoints. Not collected yet.
+- Linux auth: the Linux login server. It generates authentication
+  events.
 - Suricata EVE: the Suricata sensor. It outputs EVE JSON and alerts.
 
 ### Collection path
 
-- Collection: forwarders, syslog, and file inputs. They move logs from
+- Collection: Splunk file inputs. They move logs from
   the sources into the SIEM, with timestamps intact.
 
 ### SIEM
@@ -51,9 +50,9 @@ architecture doc does not list.
 
 ## Flows
 
-1. Windows endpoints send auth and system logs to collection.
-2. Linux endpoints send auth and system logs to collection.
-3. pfSense sends firewall logs to collection.
+1. Planned: Windows endpoints send auth and system logs to collection.
+2. The Linux login server sends login logs to collection.
+3. Planned: pfSense sends firewall logs to collection.
 4. Suricata sends EVE JSON and alerts to collection. The architecture
    doc also shows Suricata feeding the SIEM index with the other sources.
 5. Collection sends the logs into the Splunk index.
