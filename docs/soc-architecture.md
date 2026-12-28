@@ -11,8 +11,9 @@ document says so.
 
 | Layer | Component | Role |
 | ----- | --------- | ---- |
-| Sources | Endpoints (Windows/Linux), firewall (pfSense), Suricata sensor | Generate authentication, system, firewall, and IDS events |
-| Collection | Forwarders / syslog / file inputs | Move logs from sources into the SIEM reliably, with timestamps intact |
+| Sources | Linux login server, Suricata sensor | Generate authentication and IDS events |
+| Sources (planned) | Windows endpoints, firewall (pfSense) | Windows and firewall events. Not collected yet |
+| Collection | Splunk file inputs | Move logs from sources into the SIEM reliably, with timestamps intact |
 | SIEM | Splunk | Indexing, search, dashboards, scheduled alerts |
 | Network detection | Suricata | Rule-based IDS inspection; alerts and EVE JSON output feed the SIEM |
 | Test traffic | Nmap | Generates the test port scan that the port scan rule is checked against |
@@ -27,8 +28,8 @@ document says so.
 ## Data flow
 
 ```
-[Endpoints] ──auth/system logs──┐
-[pfSense]   ──firewall logs─────┼──► [SIEM index] ──► searches ──► alerts
+[Linux]     ──login logs────────┐
+[Windows, pfSense] (planned) ───┼──► [SIEM index] ──► searches ──► alerts
 [Suricata]  ──EVE JSON/alerts───┘         │
                                           └──► dashboards (analyst view)
 Analyst ──► triage (docs/alert-triage-process.md)
