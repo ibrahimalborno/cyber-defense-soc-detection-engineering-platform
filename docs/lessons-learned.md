@@ -56,7 +56,7 @@ panel that lied to you. Specific > generic.]
 - IDS rule writing and tuning (Suricata)
 - Log analysis and correlation across sources
 - Alert triage and incident documentation
-- Vulnerability scanning and remediation tracking (OpenVAS, Nmap)
+- Generating a test port scan (Nmap) to check a detection
 - MITRE ATT&CK mapping for detections
 - Defensive scripting (Python log sanitizer)
 - Security documentation: runbooks, playbooks, and post-incident reviews

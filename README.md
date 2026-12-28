@@ -2,9 +2,9 @@
 
 A security operations (SOC) lab for centralized log monitoring and
 detection engineering: logs are collected into a SIEM (Splunk / Elastic),
-network intrusions are detected with Suricata rules and alerts, endpoints
-and services are investigated with OpenVAS and Nmap, and incidents are
-documented with a consistent response process.
+network intrusions are detected with Suricata rules and alerts, Nmap
+generates the test port scan, and incidents are documented with a
+consistent response process.
 
 > **Author:** Ibrahim Alborno, Computer Science student, University of
 > Missouri–Kansas City (BS Computer Science, Dec 2025; MS Computer Science
@@ -19,8 +19,9 @@ documented with a consistent response process.
 
 This project was designed and built in a home lab environment. It covers
 centralized log monitoring with Splunk and Elastic as the SIEM layer,
-Suricata IDS detection rules and alerts, and investigation work with
-OpenVAS and Nmap. This repository documents the design, the detection
+Suricata IDS detection rules and alerts, and a test port scan generated
+with Nmap. Vulnerability scanning with OpenVAS is planned, with no scan
+recorded yet. This repository documents the design, the detection
 content, and the alert triage and incident response process. Templates
 for findings and incident reports are included, and example values are
 labeled as examples.
@@ -44,8 +45,9 @@ This project builds that visibility layer as a small SOC platform:
 3. **Triage**: alerts follow a documented triage process so "an alert
    fired" becomes a decision: false positive, expected lab noise, or a
    real incident worth escalating.
-4. **Investigate**: OpenVAS and Nmap are used to check whether a system
-   involved in an alert is actually vulnerable or exposed.
+4. **Investigate**: SIEM searches and Suricata detail show what else a
+   system involved in an alert did. Vulnerability checks with OpenVAS are
+   planned.
 5. **Document**: incidents are written up with a standard template and
    tracked to closure, with remediation tracked separately.
 
@@ -56,8 +58,8 @@ This project builds that visibility layer as a small SOC platform:
 3. Build SIEM searches and alert configurations for common detections
    (authentication abuse, suspicious network activity).
 4. Practice a structured alert triage workflow.
-5. Use vulnerability scanning (OpenVAS) and network scanning (Nmap) as
-   investigation tools, and track remediation.
+5. Generate a test port scan with Nmap to check the port scan detection.
+   Planned: add vulnerability scanning with OpenVAS and track remediation.
 6. Document incidents with a consistent report format and playbooks.
 7. Record lessons learned honestly, including false positives and tuning.
 
@@ -67,12 +69,13 @@ This project builds that visibility layer as a small SOC platform:
 | -------- | ----- |
 | SIEM / log platform | Splunk, Elastic |
 | Network IDS | Suricata |
-| Vulnerability scanning | OpenVAS (Greenbone) |
-| Network scanning / verification | Nmap |
+| Test traffic | Nmap (generates the test port scan) |
 | Log sources | Firewall logs, Windows/Linux authentication logs, Suricata EVE JSON |
 | Frameworks | MITRE ATT&CK (for detection mapping where supported) |
 | Scripting | Python (log sanitizer utility in `scripts/`) |
 | Documentation | Markdown (runbooks, playbooks, incident templates) |
+
+Planned, no scan recorded yet: vulnerability scanning with OpenVAS (Greenbone).
 
 ## Architecture
 
@@ -84,7 +87,7 @@ This project builds that visibility layer as a small SOC platform:
 
 Endpoints, firewall, and Suricata feed log collection (forwarders / syslog /
 files) into the SIEM, whose searches and alerts drive analyst triage;
-triage leads to investigation (OpenVAS / Nmap) and/or an incident report,
+triage leads to investigation in the SIEM and/or an incident report,
 with remediation tracked to closure. *Conceptual sketch only. The log
 sources in this lab are listed in `docs/soc-architecture.md`.*
 
@@ -150,25 +153,28 @@ Detection content in this repo is written to be read and reused:
 2. **Contextualize:** what host/user, what else happened around that time
    in the SIEM, is this a known lab activity?
 3. **Classify:** true positive / false positive / benign-but-noisy.
-4. **Investigate** if needed: pivot in the SIEM, check the host with
-   Nmap/OpenVAS context, review Suricata detail.
+4. **Investigate** if needed: pivot in the SIEM and review Suricata
+   detail. OpenVAS context for the host is planned.
 5. **Act:** escalate to an incident report, tune the detection, or close
    with a documented reason.
 
 Full process: [`docs/alert-triage-process.md`](docs/alert-triage-process.md).
 Playbook example: [`incident-response/playbooks/suspicious-login.md`](incident-response/playbooks/suspicious-login.md).
 
-## Vulnerability Management
+## Vulnerability Management (planned)
 
-- OpenVAS scans are used to *investigate and prioritize*, not to generate
-  vanity counts.
-- Findings are recorded with the template in
+No OpenVAS scan is recorded for this project yet. The process and blank
+templates are ready for when one is.
+
+- OpenVAS scans will be used to *investigate and prioritize*, not to
+  generate vanity counts.
+- Findings will be recorded with the template in
   `vulnerability-assessment/openvas/findings-template.md` and tracked to
   remediation in `remediation-tracking.md`.
 - Process: [`docs/vulnerability-management.md`](docs/vulnerability-management.md).
 
-> No findings are pre-filled anywhere in this repo. The templates are
-> completed from sanitized scan output.
+> No findings are pre-filled anywhere in this repo. The templates will
+> be completed from sanitized scan output.
 
 ## Incident Response
 
@@ -222,6 +228,7 @@ work are recorded in [`docs/lessons-learned.md`](docs/lessons-learned.md).
 
 ## Future Improvements
 
+- Run a first OpenVAS scan of the lab and record sanitized findings.
 - Forward pfSense logs from the companion network lab into this SIEM and
   document the integration end-to-end.
 - Add dashboards for authentication trends and top talkers, with sanitized

@@ -38,8 +38,7 @@ Answer these before judging:
 
 - Pivot in the SIEM: same source → other hosts; same host → other users;
   before/after timeline.
-- Check the host's exposure: recent Nmap service view and OpenVAS context
-  (was there a known, unremediated vulnerability that matches?).
+- Planned, not in use yet: check the host's OpenVAS results (was there a known, unremediated vulnerability that matches?).
 - Review Suricata detail for the involved IPs (other rules fired?).
 - Preserve notes as you go: the incident report template is your friend.
 
