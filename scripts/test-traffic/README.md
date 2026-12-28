@@ -1,7 +1,10 @@
 # Test traffic run sheet
 
-This is the run sheet for the live session. It is ready to run material.
-Nothing here means a test has run yet.
+This is the run sheet for running the tests by hand. The automated lab in
+[`lab/`](../../lab/README.md) has since run the same seven tests and three
+more on 2026-12-23 UTC. All ten were caught. The results are in
+[`docs/lab-runs/2026-12-23.md`](../../docs/lab-runs/2026-12-23.md). The
+blanks and checkboxes below are for a run by hand.
 
 I generate each behavior myself, on my own lab hosts only. I check the
 rule or search fires. I save the output before I move to the next test.
@@ -59,7 +62,7 @@ For the session as a whole:
       needed tuning and why
 - [ ] Notes for `ids/suricata/rules/rule-documentation.md`:
       first tuning-history entry per rule I touch
-- [ ] Input for one incident report: test 7 is the planned source.
+- [ ] Input for one incident report: test 7 is the source.
       Failed logins, then a success, then the suspicious-login
       playbook, written up from the template and labeled as a
       lab exercise
