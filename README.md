@@ -6,9 +6,9 @@ network intrusions are detected with Suricata rules and alerts, Nmap
 generates the test port scan, and incidents are documented with a
 consistent response process.
 
-> **Author:** Ibrahim Alborno, Computer Science student, University of
-> Missouri–Kansas City (BS Computer Science, Dec 2025; MS Computer Science
-> in progress).
+> **Author:** Ibrahim Alborno, Computer Science graduate, University of
+> Missouri–Kansas City (BS Computer Science, Dec 2025; MS Computer Science,
+> Dec 2026).
 >
 > **Purpose:** Educational portfolio project documenting how a small SOC
 > pipeline is designed: collect → detect → triage → investigate → document.
