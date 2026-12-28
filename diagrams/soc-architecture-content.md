@@ -32,10 +32,13 @@ architecture doc does not list.
 - Suricata sensor: rule-based IDS inspection of network traffic.
   Its alerts and EVE JSON feed the SIEM.
 
-### Investigation
+### Test traffic
 
-- OpenVAS: vulnerability context for a host in an alert.
-- Nmap: exposure checks for a host in an alert.
+- Nmap: generates the test port scan that Suricata watches for.
+
+### Investigation (planned)
+
+- OpenVAS: vulnerability context for a host in an alert. No scan recorded yet.
 
 ### Analyst and response
 
@@ -58,8 +61,9 @@ architecture doc does not list.
 7. Searches produce alerts.
 8. Splunk shows dashboards to the analyst.
 9. The analyst does triage when an alert fires.
-10. Triage leads to investigation with OpenVAS and Nmap when a host
-    needs vulnerability or exposure context.
+10. Planned: triage leads to an OpenVAS check when a host needs
+    vulnerability context. Nmap only sends the test port scan to the
+    network that Suricata watches.
 11. Triage and investigation lead to an incident report when the alert
     is worth escalating.
 12. Findings and fixes go into the remediation tracker and are tracked

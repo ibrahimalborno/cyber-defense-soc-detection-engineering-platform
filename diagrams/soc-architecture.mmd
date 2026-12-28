@@ -15,8 +15,8 @@ flowchart LR
     SPLUNK["Splunk SIEM<br/>index, searches, dashboards, alerts"]
     ANALYST["Analyst"]
     TRIAGE["Triage<br/>docs/alert-triage-process.md"]
-    OPENVAS["OpenVAS<br/>vulnerability context"]
-    NMAP["Nmap<br/>exposure checks"]
+    OPENVAS["OpenVAS (planned)<br/>vulnerability context"]
+    NMAP["Nmap<br/>generates the test port scan"]
     REPORT["Incident reports"]
     REMED["Remediation tracker"]
 
@@ -29,9 +29,8 @@ flowchart LR
     SPLUNK -->|"searches and alerts"| ANALYST
     SPLUNK -->|"dashboards"| ANALYST
     ANALYST --> TRIAGE
-    TRIAGE -->|"investigation"| OPENVAS
-    TRIAGE -->|"investigation"| NMAP
+    TRIAGE -.->|"planned"| OPENVAS
+    NMAP -->|"test traffic"| SENSOR
     TRIAGE -->|"escalate"| REPORT
-    OPENVAS --> REPORT
-    NMAP --> REPORT
+    OPENVAS -.->|"planned"| REPORT
     REPORT --> REMED

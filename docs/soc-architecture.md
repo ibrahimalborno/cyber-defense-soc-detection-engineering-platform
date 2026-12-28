@@ -15,7 +15,8 @@ document says so.
 | Collection | Forwarders / syslog / file inputs | Move logs from sources into the SIEM reliably, with timestamps intact |
 | SIEM | Splunk | Indexing, search, dashboards, scheduled alerts |
 | Network detection | Suricata | Rule-based IDS inspection; alerts and EVE JSON output feed the SIEM |
-| Investigation | OpenVAS, Nmap | Vulnerability and exposure context for hosts in an alert |
+| Test traffic | Nmap | Generates the test port scan that the port scan rule is checked against |
+| Investigation (planned) | OpenVAS | Vulnerability context for hosts in an alert. No scan recorded yet |
 | Response | Playbooks, incident reports, remediation tracker | The human process layer (this repo's `incident-response/`) |
 
 > [TODO: list your actual log sources and collection methods: e.g. which
@@ -31,7 +32,7 @@ document says so.
 [Suricata]  ──EVE JSON/alerts───┘         │
                                           └──► dashboards (analyst view)
 Analyst ──► triage (docs/alert-triage-process.md)
-        ──► investigation (OpenVAS / Nmap)
+        ──► investigation in the SIEM (OpenVAS context is planned)
         ──► incident report + remediation tracking
 ```
 
