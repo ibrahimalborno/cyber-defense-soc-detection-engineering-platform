@@ -53,6 +53,15 @@ def windows(run):
     return found
 
 
+def verdict_for(event, found, outcomes):
+    """Caught if a caught test set off this alert. Review if a normal action did, or nothing explains it."""
+    at, sid = when(event["timestamp"]), event["alert"]["signature_id"]
+    inside = lambda case, kind: found[case, kind]["start"] <= at <= found[case, kind]["end"]
+    if any(sid == expected and inside(case, "control") for case, _, expected in CASES):
+        return "Review"
+    return "Caught" if any(outcome == "caught" and inside(case, "test") for case, outcome in outcomes) else "Review"
+
+
 def alerts(start, end):
     with open("/logs/eve.json", encoding="utf-8") as source:
         for line in source:
@@ -163,7 +172,7 @@ def finish(run):
             for r in test:
                 reported.append([r.get("epoch") or f"{found[case, 'test']['start']:.0f}", expected, r["src"], r.get("dest") or "",
                                  r.get("failed_attempts") or r.get("recent_failures") or "",
-                                 SEVERITY[case], "Planned test"])
+                                 SEVERITY[case], "Caught"])
     details = []
     for kind in ("test", "control"):
         for r in hits("beacon", kind, None):
@@ -205,7 +214,7 @@ general detection rate.
         for e in fired:
             keep = {k: e[k] for k in ("timestamp", "event_type", "src_ip", "dest_ip") if k in e}
             keep["alert"] = {k: e["alert"].get(k) for k in ("signature", "signature_id", "rev", "severity")}
-            keep["verdict"] = "Planned test"
+            keep["verdict"] = verdict_for(e, found, outcomes)
             target.write(json.dumps(keep) + "\n")
     with (out / "splunk.csv").open("w", encoding="utf-8", newline="") as target:
         csv.writer(target).writerows([("_time", "rule_name", "src", "dest", "failed_attempts", "severity", "verdict"), *reported])
